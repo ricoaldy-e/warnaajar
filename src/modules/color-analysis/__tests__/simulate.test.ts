@@ -2,7 +2,8 @@
 // Fixture sintetis untuk test, bukan data produksi.
 import { filterDeficiencyDeuter, filterDeficiencyProt, filterDeficiencyTrit, formatHex } from 'culori';
 import { describe, expect, it } from 'vitest';
-import type { CvdMode } from '@/types';
+import type { ColorSwatch, CvdMode, SemanticCategory } from '@/types';
+import { recommendPatterns, repairImage } from '@/modules/image-repair';
 import { CVD_MODES, MACHADO_MATRICES, SIMULATION_CACHE_CAPACITY, simulateCvd, simulateHex } from '../simulate';
 
 // Node tidak menyediakan ImageData; pengganti minimal ini hanya untuk test.
@@ -263,5 +264,57 @@ describe('simulateCvd — gambar sumber dan gambar repair (PRD-01 §7 v1.1)', ()
         );
       }
     }
+  });
+});
+
+// Integrasi terarah: input berasal dari repairImage asli Modul 3 (API publik, tidak diubah), dipanggil seperti di
+// picker.test.ts. Membuktikan simulateCvd menerima keluaran repair yang sebenarnya untuk keempat mode uji.
+describe('simulateCvd — keluaran repairImage asli (Modul 3)', () => {
+  it('keempat mode berjalan pada hasil repair: dimensi, alpha, colorSpace tetap, buffer baru, repair tidak termutasi', () => {
+    // 80×50: latar putih, blok kategori 30×30 #D95F02 dan #1B9E77, satu piksel transparan dan satu semi-transparan.
+    const WIDTH = 80;
+    const HEIGHT = 50;
+    const pixelOf = (x: number, y: number): number[] => {
+      if (x === 0 && y === 0) return [255, 255, 255, 0];
+      if (x === WIDTH - 1 && y === 0) return [255, 255, 255, 128];
+      if (y >= 10 && y < 40 && x >= 10 && x < 40) return [...channels('#D95F02'), 255];
+      if (y >= 10 && y < 40 && x >= 45 && x < 75) return [...channels('#1B9E77'), 255];
+      return [255, 255, 255, 255];
+    };
+    const source = image(Array.from({ length: WIDTH * HEIGHT }, (_, i) => pixelOf(i % WIDTH, Math.floor(i / WIDTH))), WIDTH);
+    const swatches: ColorSwatch[] = [
+      { id: 'bg', hex: '#FFFFFF' },
+      { id: 'c1', hex: '#D95F02' },
+      { id: 'c2', hex: '#1B9E77' },
+    ];
+    const categories: SemanticCategory[] = [
+      { colorId: 'bg', label: 'Latar', included: false, order: null },
+      { colorId: 'c1', label: 'Kategori A', included: true, order: null },
+      { colorId: 'c2', label: 'Kategori B', included: true, order: null },
+    ];
+    const { configs } = recommendPatterns(categories, swatches, 'categorical');
+    const result = repairImage(source, swatches, categories, 'categorical', configs);
+    const repaired = result.image;
+
+    // Bukti repair benar-benar diterapkan (repairImage mengembalikan salinan tanpa perubahan bila konfigurasi ditolak).
+    expect([...result.appliedColorIds].sort()).toEqual(['c1', 'c2']);
+    const changed = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
+      let n = 0;
+      for (let p = 0; p < a.length; p += 4) if (a[p] !== b[p] || a[p + 1] !== b[p + 1] || a[p + 2] !== b[p + 2]) n++;
+      return n;
+    };
+    expect(changed(repaired.data, source.data)).toBeGreaterThan(0);
+
+    const repairedCopy = new Uint8ClampedArray(repaired.data);
+    for (const mode of SIMULATED) {
+      const out = simulateCvd(repaired, mode);
+      expect(out.data, `mode ${mode}`).not.toBe(repaired.data);
+      expect([out.width, out.height, out.data.length]).toEqual([WIDTH, HEIGHT, repaired.data.length]);
+      expect(out.colorSpace).toBe(repaired.colorSpace);
+      for (let p = 3; p < out.data.length; p += 4) expect(out.data[p]).toBe(repaired.data[p]);
+      // Pola hasil repair tetap terlihat setelah simulasi: before/after berbeda pada mode yang sama.
+      expect(changed(out.data, simulateCvd(source, mode).data), `mode ${mode}`).toBeGreaterThan(0);
+    }
+    expect(repaired.data).toEqual(repairedCopy);
   });
 });

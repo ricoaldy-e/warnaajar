@@ -249,9 +249,20 @@ npx vitest run src/modules/color-analysis
 |---|---|
 | `decode.test.ts`, `decode.browser.test.ts` | MIME, file kosong/rusak/terpotong, batas ukuran dan dimensi, decode PNG/JPEG nyata, immutability blob |
 | `extract.test.ts`, `extract.browser.test.ts` | Warna datar, noise, transparansi, merge, `maxColors`, regresi JPEG, 4 kategori + latar + teks, 8 kategori (tidak dipotong menjadi 4) |
-| `simulate.test.ts`, `simulate.browser.test.ts` | Matriks Machado, fixture referensi, alpha/dimensi, cache, empat mode pada gambar sumber dan repair sintetis |
+| `simulate.test.ts`, `simulate.browser.test.ts` | Matriks Machado, fixture referensi, alpha/dimensi, cache, empat mode pada gambar sumber, repair sintetis, dan keluaran `repairImage` asli |
 | `conflicts.test.ts` | Data uji CIEDE2000 Sharma et al., aturan threshold, pasangan unik, determinisme, validasi |
 | `picker.test.ts`, `picker.browser.test.ts` | Piksel tepat, skala tampilan, luar batas, transparan, klik nyata di Chromium |
 
-Gambar "repair" di test simulasi dibuat sintetis (sumber + garis pola), bukan keluaran `repairImage`
-Modul 3, agar test tidak bergantung pada modul lain. Uji dengan repair asli dilakukan saat integrasi atau E2E.
+Simulasi pada gambar repair diuji dengan dua jenis input di `simulate.test.ts`, keduanya untuk protan,
+deutan, tritan, dan grayscale:
+
+- **Repair sintetis** (sumber + garis pola buatan test). Memeriksa dimensi, alpha, colorSpace, tidak ada
+  mutasi, dan bahwa simulasi repair berbeda dari simulasi sumber tepat pada piksel pola.
+- **Keluaran `repairImage` asli Modul 3**, dipanggil lewat API publiknya (`recommendPatterns` lalu
+  `repairImage`) seperti di `picker.test.ts`. Sebelum simulasi, test memastikan pola benar-benar diterapkan:
+  `appliedColorIds` berisi kedua kategori dan ada piksel yang berubah dari sumber, karena `repairImage`
+  mengembalikan salinan tanpa perubahan bila konfigurasi ditolak. Setelah itu test memeriksa buffer baru,
+  dimensi, alpha, colorSpace, tidak ada mutasi pada gambar repair, dan pola tetap terlihat setelah simulasi.
+
+Ini test unit di Node dengan pengganti `ImageData` minimal, bukan bukti integrasi UI. Alur Modul 4
+(upload, preview before/after, Uji Terbaca) masih memakai adapter sementara dan diuji saat integrasi atau E2E.
