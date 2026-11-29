@@ -10,5 +10,9 @@ export {
 } from './extract';
 export type { ExtractOptions } from './extract';
 export { simulateCvd } from './simulate';
-export { analyzeColors } from './conflicts';
+export { CONFLICT_MODES, analyzeColors } from './conflicts';
 export { cssToSourcePixel, pickColor } from './picker';
+
+// Kompatibilitas adapter sementara Modul 4 (lihat README, "Kompatibilitas Modul 4").
+export { decodeImage as decodeImageFile } from './decode';
+export { extractColorsFromImage, pickColorFromImage } from './compat';

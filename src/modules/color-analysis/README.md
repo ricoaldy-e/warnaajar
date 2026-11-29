@@ -16,10 +16,12 @@ Hasil konflik adalah **potensi hambatan berbasis piksel**, bukan diagnosis atau 
 | `simulate.ts` | FR-02 | `simulateCvd` (Machado severity 1,0 + grayscale) |
 | `conflicts.ts` | FR-03 | `analyzeColors` (ΔE00 pada warna hasil simulasi) |
 | `picker.ts` | FR-04 | `pickColor`, `cssToSourcePixel` |
+| `compat.ts` | — | Wrapper kompatibilitas Modul 4 (lihat [Kompatibilitas Modul 4](#kompatibilitas-modul-4)) |
 | `index.ts` | — | Ekspor publik. Impor dari `@/modules/color-analysis`, bukan dari file internal. |
 
-Ekspor lain di file internal (`simulateHex`, `CVD_MODES`, `MACHADO_MATRICES`,
-`SIMULATION_CACHE_CAPACITY`, `CONFLICT_MODES`) dipakai di dalam modul dan test, bukan API publik.
+`CONFLICT_MODES` (mode yang dianalisis `analyzeColors`) diekspor lewat `index.ts`. Ekspor lain di file
+internal (`simulateHex`, `CVD_MODES`, `MACHADO_MATRICES`, `SIMULATION_CACHE_CAPACITY`) dipakai di dalam
+modul dan test, bukan API publik.
 
 ## API publik
 
@@ -27,7 +29,7 @@ Tipe `ColorSwatch`, `ColorAnalysisResult`, `ColorConflict`, `CvdMode` berasal da
 
 | Fungsi | Input | Output | Error |
 |---|---|---|---|
-| `decodeImage(file, limits?)` | `Blob` PNG/JPEG, `DecodeLimits` opsional | `Promise<ImageData>` RGBA berdimensi asli | `ImageDecodeError` |
+| `decodeImage(file, limits?)` | `Blob` PNG/JPEG, `DecodeLimits` opsional | `Promise<ImageData>` RGBA berdimensi asli | `ImageDecodeError` (validasi); error browser lain dapat lolos, lihat di bawah |
 | `extractColors(source, options?)` | `ImageData`, `{ maxColors?: number }` | `ColorSwatch[]` urut dari pangsa piksel terbesar | `RangeError` |
 | `simulateCvd(source, mode)` | `ImageData` sRGB, `CvdMode` | `ImageData` **baru**, dimensi dan alpha sama | `RangeError` |
 | `analyzeColors(colors, threshold)` | `ColorSwatch[]`, `number` (wajib, tanpa default) | `ColorAnalysisResult` | `RangeError` |
@@ -51,6 +53,9 @@ Urutan validasi, berhenti pada kegagalan pertama:
 
 Gambar yang terlalu besar **ditolak, tidak diperkecil**. `ImageDecodeError` punya `name`,
 `code` (`ImageDecodeErrorCode`), dan `message` berbahasa Indonesia yang aman ditampilkan ke pengguna.
+Selain itu, error browser di luar validasi tidak dibungkus: `file.arrayBuffer()`, pembuatan canvas,
+`drawImage`, dan `getImageData` dapat melempar error aslinya (mis. `DOMException`), dan input yang bukan
+`Blob` menghasilkan `TypeError`. Tangkap dengan `error instanceof Error` sebagai cadangan.
 Fungsi ini butuh browser (`createImageBitmap` + Canvas). Panggil dari event handler atau effect, bukan saat
 render/SSR. Profil warna ICC tidak diterapkan, jadi nilai RGBA sama dengan isi file. Karena itu, gambarlah
 preview dari `ImageData` (canvas) agar warna yang terlihat sama dengan warna yang dianalisis.
@@ -198,6 +203,53 @@ Urutan swatch mengikuti luas piksel: teks (`c5`, 630 px) lebih luas daripada bat
 Picker pada gambar yang sama ditampilkan 2× (320×260 CSS px): `cssToSourcePixel(30, 70, 320, 260, 160, 130)`
 menghasilkan `{ "x": 15, "y": 35 }`, dan `pickColor` menghasilkan `"#1B9E77"`.
 
+## Kompatibilitas Modul 4
+
+Adapter sementara Modul 4 (`src/lib/adapters/colorAnalysisAdapter.ts` di branch Nepa) memakai nama dan
+signature sendiri. Modul 1 menyediakan nama yang sama agar adapter dapat diganti dengan re-export.
+Wrapper ini hanya meneruskan ke fungsi inti; perilaku inti tidak berubah.
+
+| Nama kompatibilitas | Diteruskan ke | Perilaku |
+|---|---|---|
+| `decodeImageFile(file, limits?)` | `decodeImage` (alias langsung, fungsi yang sama) | Sama persis dengan `decodeImage` |
+| `extractColorsFromImage(source, maxColors?)` | `extractColors(source, { maxColors })` | Tanpa `maxColors`: default inti `DEFAULT_MAX_COLORS` (12). `maxColors` tidak valid tetap `RangeError` |
+| `pickColorFromImage(source, x, y): string \| null` | `pickColor(source, Math.floor(x), Math.floor(y))` | Koordinat dibulatkan ke bawah. `RangeError` (di luar gambar, transparan, `NaN`/`Infinity`, ImageData tidak valid atau non-sRGB) menjadi `null`. Error lain, mis. `TypeError`, tetap dilempar |
+| `simulateCvd(source, mode)` | ekspor yang sama | Signature sudah sama; tidak perlu wrapper |
+| `CONFLICT_MODES` | konstanta `analyzeColors` | `['protan', 'deutan', 'tritan']`, untuk menampilkan mode yang benar-benar dianalisis |
+
+Contoh adapter setelah diganti (di sisi Modul 4):
+
+```ts
+export {
+  decodeImageFile,
+  extractColorsFromImage,
+  pickColorFromImage,
+  simulateCvd,
+} from '@/modules/color-analysis';
+```
+
+**Tidak ada wrapper `analyzeColors`.** Adapter sementara memberi threshold default 10 dan ikut menghitung
+konflik grayscale. Keduanya keputusan tim yang belum diambil (threshold dan konflik grayscale), jadi Modul 1
+tetap mewajibkan `threshold` dan hanya menganalisis `CONFLICT_MODES`. Pemanggilan `analyzeColors(swatches)`
+tanpa threshold akan gagal di typecheck.
+
+Perbedaan perilaku setelah adapter diganti:
+
+- **Decode menolak, tidak memperkecil.** Gambar dengan sisi > `maxSidePx` (4096) ditolak dengan
+  `DIMENSIONS_TOO_LARGE`, sedangkan adapter sementara memperkecilnya diam-diam (FR-01 melarang menurunkan
+  resolusi diam-diam). Decode juga memeriksa signature PNG/JPEG dan tidak menerapkan profil ICC. Pesan
+  error berbeda teks, tetapi tetap `Error` dengan `message` siap tampil.
+- **Default ekstraksi 12, bukan 8.** Adapter sementara memotong di 8 swatch. Pada fixture 8 kategori + latar +
+  teks, batas 8 membuang dua kategori sah. Modul 1 memakai default intinya; berikan `maxColors` bila perlu.
+- **Hex dan jumlah swatch dapat berbeda.** Adapter sementara mengambil sampel piksel dan membulatkan kanal
+  ke kelipatan 8 (mis. `#18A078`), sedangkan Modul 1 memakai Median Cut pada seluruh piksel dan mengembalikan
+  hex persis dari sumber (mis. `#1B9E77`). Daftar swatch, ID, dan konflik hasil gambar yang sama dapat
+  berubah; mapping dan state turunan harus dibuat dari hasil baru.
+- **Picker** mengembalikan `null` untuk `NaN` (adapter sementara menghasilkan string hex tidak valid) dan
+  untuk ImageData non-sRGB. Hasil decode Modul 1 selalu sRGB.
+- **Simulasi** melempar `RangeError` untuk ImageData tidak valid atau non-sRGB. Hasil decode dan keluaran
+  `repairImage` Modul 3 selalu memenuhi syarat ini.
+
 ## Catatan integrasi
 
 **Modul 2 (Steven).**
@@ -252,6 +304,7 @@ npx vitest run src/modules/color-analysis
 | `simulate.test.ts`, `simulate.browser.test.ts` | Matriks Machado, fixture referensi, alpha/dimensi, cache, empat mode pada gambar sumber, repair sintetis, dan keluaran `repairImage` asli |
 | `conflicts.test.ts` | Data uji CIEDE2000 Sharma et al., aturan threshold, pasangan unik, determinisme, validasi |
 | `picker.test.ts`, `picker.browser.test.ts` | Piksel tepat, skala tampilan, luar batas, transparan, klik nyata di Chromium |
+| `compat.test.ts` | Alias decode, default/penerusan `maxColors`, picker `null` (desimal, batas, alpha 127/128, `NaN`), error non-`RangeError` tidak ditelan, `CONFLICT_MODES` publik |
 
 Simulasi pada gambar repair diuji dengan dua jenis input di `simulate.test.ts`, keduanya untuk protan,
 deutan, tritan, dan grayscale:
