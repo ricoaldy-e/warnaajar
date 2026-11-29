@@ -97,6 +97,8 @@ export interface SourceImage {
   image: ImageData;
 }
 
+export type VerificationModeStatus = 'pending' | 'running' | 'success' | 'error';
+
 export interface SessionData {
   sourceImage: SourceImage | null;
   colorAnalysis: ColorAnalysisResult | null;
@@ -105,7 +107,9 @@ export interface SessionData {
   patterns: PatternConfig[];
   repairResult: RepairResult | null;
   reviewedQuestions: VerificationQuestion[] | null;
-  verificationResult: VerificationResult | null;
+  verificationResults: Partial<Record<SimulatedMode, VerificationResult>>;
+  verificationStatus: Partial<Record<SimulatedMode, VerificationModeStatus>>;
+  verificationErrors: Partial<Record<SimulatedMode, string>>;
   previewMode: CvdMode;
   revision: number;
 }

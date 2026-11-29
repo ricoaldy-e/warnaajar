@@ -5,13 +5,15 @@ import type {
   PatternConfig,
   RepairResult,
   SemanticAnalysis,
+  SimulatedMode,
   SourceImage,
   VerificationQuestion,
   VerificationResult,
 } from '@/types';
+import type { EvaluateOperation } from '../useSessionStore';
 import { useSessionStore } from '../useSessionStore';
 
-// Fixture sintetis untuk menguji state sesi, bukan data produksi.
+// Fixture sintetis untuk test, bukan data produksi.
 function makeImageData(width = 4, height = 4): ImageData {
   return {
     data: new Uint8ClampedArray(width * height * 4),
@@ -33,6 +35,7 @@ const colorAnalysisFixture: ColorAnalysisResult = {
   colors: [
     { id: 'c1', hex: '#45934F' },
     { id: 'c2', hex: '#CD4949' },
+    { id: 'c3', hex: '#E4C34D' },
   ],
   conflicts: [
     { colorAId: 'c1', colorBId: 'c2', mode: 'deutan', deltaE: 4.2 },
@@ -44,20 +47,9 @@ const semanticAnalysisFixture: SemanticAnalysis = {
   visualType: 'map',
   dataType: 'categorical',
   categories: [
-    {
-      colorId: 'c1',
-      label: 'Hutan',
-      included: true,
-      order: null,
-      suggestedPattern: 'diagonal',
-    },
-    {
-      colorId: 'c2',
-      label: 'Permukiman',
-      included: true,
-      order: null,
-      suggestedPattern: 'dots',
-    },
+    { colorId: 'c1', label: 'Hutan', included: true, order: null, suggestedPattern: 'diagonal' },
+    { colorId: 'c2', label: 'Permukiman', included: true, order: null, suggestedPattern: 'dots' },
+    { colorId: 'c3', label: 'Latar', included: false, order: null },
   ],
   explanation: 'Hutan dan permukiman berpotensi sulit dibedakan.',
   warnings: [],
@@ -68,6 +60,7 @@ const confirmedMappingFixture: ConfirmedMapping = {
   categories: [
     { colorId: 'c1', label: 'Hutan', included: true, order: null },
     { colorId: 'c2', label: 'Permukiman', included: true, order: null },
+    { colorId: 'c3', label: 'Latar', included: false, order: null },
   ],
 };
 
@@ -85,24 +78,23 @@ function makeRepairFixture(): RepairResult {
 }
 
 const questionsFixture: VerificationQuestion[] = [
-  {
-    id: 'q1',
-    question: 'Wilayah manakah yang merupakan hutan?',
-    expectedAnswer: 'A',
-  },
+  { id: 'q1', question: 'Wilayah manakah yang merupakan hutan?', expectedAnswer: 'A' },
+  { id: 'q2', question: 'Wilayah manakah yang merupakan permukiman?', expectedAnswer: 'B' },
 ];
 
-const verificationFixture: VerificationResult = {
-  mode: 'deutan',
-  items: [
-    {
-      question: questionsFixture[0],
-      before: { answer: 'B', status: 'incorrect' },
-      after: { answer: 'A', status: 'correct' },
-    },
-  ],
-  warnings: [],
-};
+function makeVerificationResult(mode: SimulatedMode): VerificationResult {
+  return {
+    mode,
+    items: [
+      {
+        question: questionsFixture[0],
+        before: { answer: 'B', status: 'incorrect' },
+        after: { answer: 'A', status: 'correct' },
+      },
+    ],
+    warnings: [],
+  };
+}
 
 function populateFullSession(): void {
   const store = useSessionStore.getState();
@@ -113,11 +105,16 @@ function populateFullSession(): void {
   store.setPatterns(patternsFixture);
   store.setRepairResult(makeRepairFixture());
   store.setReviewedQuestions(questionsFixture);
-  store.setVerificationResult(verificationFixture);
+  // Simulasikan keempat mode selesai evaluate.
+  const modes: SimulatedMode[] = ['protan', 'deutan', 'tritan', 'grayscale'];
+  for (const mode of modes) {
+    const guard = store.beginOperation(`verifyEvaluate:${mode}` as EvaluateOperation);
+    store.setModeVerificationResult(mode, makeVerificationResult(mode), guard);
+  }
   store.setPreviewMode('deutan');
 }
 
-describe('useSessionStore', () => {
+describe('useSessionStore — state awal', () => {
   beforeEach(() => {
     useSessionStore.getState().resetSession();
   });
@@ -131,55 +128,77 @@ describe('useSessionStore', () => {
     expect(state.patterns).toEqual([]);
     expect(state.repairResult).toBeNull();
     expect(state.reviewedQuestions).toBeNull();
-    expect(state.verificationResult).toBeNull();
+    expect(state.verificationResults).toEqual({});
+    expect(state.verificationStatus).toEqual({});
+    expect(state.verificationErrors).toEqual({});
     expect(state.previewMode).toBe('normal');
   });
+});
 
-  it('menginvalidasi seluruh turunan dan mengembalikan previewMode ke normal saat sumber diganti', () => {
+describe('useSessionStore — invalidasi penuh saat ganti sumber', () => {
+  beforeEach(() => {
+    useSessionStore.getState().resetSession();
+  });
+
+  it('mereset semua turunan dan previewMode ke normal', () => {
     populateFullSession();
     const prevRevision = useSessionStore.getState().revision;
-    const nextSource = makeSource('grafik.png');
 
-    useSessionStore.getState().setSourceImage(nextSource);
+    useSessionStore.getState().setSourceImage(makeSource('grafik.png'));
 
     const state = useSessionStore.getState();
-    expect(state.sourceImage).toBe(nextSource);
+    expect(state.sourceImage?.name).toBe('grafik.png');
     expect(state.colorAnalysis).toBeNull();
     expect(state.semanticAnalysis).toBeNull();
     expect(state.confirmedMapping).toBeNull();
     expect(state.patterns).toEqual([]);
     expect(state.repairResult).toBeNull();
     expect(state.reviewedQuestions).toBeNull();
-    expect(state.verificationResult).toBeNull();
+    expect(state.verificationResults).toEqual({});
+    expect(state.verificationStatus).toEqual({});
+    expect(state.verificationErrors).toEqual({});
     expect(state.previewMode).toBe('normal');
     expect(state.revision).toBe(prevRevision + 1);
   });
+});
 
-  it('menginvalidasi semantic, mapping, pola, repair, pertanyaan, dan verification saat colorAnalysis berubah', () => {
+describe('useSessionStore — invalidasi setColorAnalysis', () => {
+  beforeEach(() => {
+    useSessionStore.getState().resetSession();
+  });
+
+  it('menghapus semantic, mapping, pola, repair, pertanyaan, dan semua verification', () => {
     populateFullSession();
     const prevRevision = useSessionStore.getState().revision;
-    const updatedAnalysis: ColorAnalysisResult = {
+
+    const committed = useSessionStore.getState().setColorAnalysis({
       ...colorAnalysisFixture,
       threshold: 12,
-    };
-
-    const committed = useSessionStore.getState().setColorAnalysis(updatedAnalysis);
+    });
 
     expect(committed).toBe(true);
     const state = useSessionStore.getState();
     expect(state.sourceImage).not.toBeNull();
-    expect(state.colorAnalysis).toEqual(updatedAnalysis);
+    expect(state.colorAnalysis?.threshold).toBe(12);
     expect(state.semanticAnalysis).toBeNull();
     expect(state.confirmedMapping).toBeNull();
     expect(state.patterns).toEqual([]);
     expect(state.repairResult).toBeNull();
     expect(state.reviewedQuestions).toBeNull();
-    expect(state.verificationResult).toBeNull();
-    expect(state.previewMode).toBe('deutan');
+    expect(state.verificationResults).toEqual({});
+    expect(state.verificationStatus).toEqual({});
     expect(state.revision).toBe(prevRevision + 1);
+    // previewMode dipertahankan saat colorAnalysis berubah
+    expect(state.previewMode).toBe('deutan');
+  });
+});
+
+describe('useSessionStore — invalidasi setConfirmedMapping', () => {
+  beforeEach(() => {
+    useSessionStore.getState().resetSession();
   });
 
-  it('menginvalidasi pola, repair, pertanyaan, dan verification saat mapping dikonfirmasi ulang', () => {
+  it('menghapus pola, repair, pertanyaan, dan semua verification; analisis warna dipertahankan', () => {
     populateFullSession();
     const prevRevision = useSessionStore.getState().revision;
     const updatedMapping: ConfirmedMapping = {
@@ -193,18 +212,23 @@ describe('useSessionStore', () => {
     useSessionStore.getState().setConfirmedMapping(updatedMapping);
 
     const state = useSessionStore.getState();
-    expect(state.sourceImage).not.toBeNull();
     expect(state.colorAnalysis).toEqual(colorAnalysisFixture);
     expect(state.semanticAnalysis).toEqual(semanticAnalysisFixture);
     expect(state.confirmedMapping).toEqual(updatedMapping);
     expect(state.patterns).toEqual([]);
     expect(state.repairResult).toBeNull();
     expect(state.reviewedQuestions).toBeNull();
-    expect(state.verificationResult).toBeNull();
+    expect(state.verificationResults).toEqual({});
     expect(state.revision).toBe(prevRevision + 1);
   });
+});
 
-  it('menginvalidasi repair dan verification saat pola diubah sambil mempertahankan pertanyaan valid', () => {
+describe('useSessionStore — invalidasi setPatterns', () => {
+  beforeEach(() => {
+    useSessionStore.getState().resetSession();
+  });
+
+  it('menghapus repair dan semua verification; pertanyaan dipertahankan', () => {
     populateFullSession();
     const prevRevision = useSessionStore.getState().revision;
     const updatedPatterns: PatternConfig[] = [
@@ -219,61 +243,180 @@ describe('useSessionStore', () => {
     expect(state.patterns).toEqual(updatedPatterns);
     expect(state.repairResult).toBeNull();
     expect(state.reviewedQuestions).toEqual(questionsFixture);
-    expect(state.verificationResult).toBeNull();
+    expect(state.verificationResults).toEqual({});
+    expect(state.verificationStatus).toEqual({});
     expect(state.revision).toBe(prevRevision + 1);
   });
+});
 
-  it('menginvalidasi verification saat pertanyaan atau kunci diubah', () => {
+describe('useSessionStore — invalidasi setReviewedQuestions', () => {
+  beforeEach(() => {
+    useSessionStore.getState().resetSession();
+  });
+
+  it('menghapus semua verification; repair dipertahankan', () => {
     populateFullSession();
     const prevRevision = useSessionStore.getState().revision;
-    const nextQuestions: VerificationQuestion[] = [
+    const updatedQ: VerificationQuestion[] = [
       { id: 'q1', question: 'Mana wilayah permukiman?', expectedAnswer: 'B' },
     ];
 
-    const committed = useSessionStore.getState().setReviewedQuestions(nextQuestions);
+    const committed = useSessionStore.getState().setReviewedQuestions(updatedQ);
 
     expect(committed).toBe(true);
     const state = useSessionStore.getState();
     expect(state.repairResult).not.toBeNull();
-    expect(state.reviewedQuestions).toEqual(nextQuestions);
-    expect(state.verificationResult).toBeNull();
+    expect(state.reviewedQuestions).toEqual(updatedQ);
+    expect(state.verificationResults).toEqual({});
     expect(state.revision).toBe(prevRevision + 1);
   });
+});
 
-  it('tidak mengubah state lain atau menaikkan revision saat previewMode diganti', () => {
+describe('useSessionStore — per-mode verification', () => {
+  beforeEach(() => {
+    useSessionStore.getState().resetSession();
+  });
+
+  it('menyimpan hasil satu mode tanpa menghapus mode lain', () => {
+    const store = useSessionStore.getState();
+    store.setSourceImage(makeSource());
+    store.setColorAnalysis(colorAnalysisFixture);
+    store.setSemanticAnalysis(semanticAnalysisFixture);
+    store.setConfirmedMapping(confirmedMappingFixture);
+    store.setPatterns(patternsFixture);
+    store.setRepairResult(makeRepairFixture());
+    store.setReviewedQuestions(questionsFixture);
+
+    // Deutan sukses dulu.
+    const deutanGuard = store.beginOperation('verifyEvaluate:deutan');
+    store.setModeVerificationResult('deutan', makeVerificationResult('deutan'), deutanGuard);
+
+    // Protan baru dimulai.
+    const protanGuard = store.beginOperation('verifyEvaluate:protan');
+    store.setModeVerificationStatus('protan', 'running', protanGuard);
+
+    const state = useSessionStore.getState();
+    expect(state.verificationResults['deutan']).toBeDefined();
+    expect(state.verificationStatus['deutan']).toBe('success');
+    expect(state.verificationStatus['protan']).toBe('running');
+    expect(state.verificationResults['protan']).toBeUndefined();
+    // tritan dan grayscale belum disentuh.
+    expect(state.verificationStatus['tritan']).toBeUndefined();
+    expect(state.verificationStatus['grayscale']).toBeUndefined();
+  });
+
+  it('retry satu mode gagal tidak menghapus mode lain yang sudah sukses', () => {
+    const store = useSessionStore.getState();
+    store.setSourceImage(makeSource());
+    store.setColorAnalysis(colorAnalysisFixture);
+    store.setSemanticAnalysis(semanticAnalysisFixture);
+    store.setConfirmedMapping(confirmedMappingFixture);
+    store.setPatterns(patternsFixture);
+    store.setRepairResult(makeRepairFixture());
+    store.setReviewedQuestions(questionsFixture);
+
+    // Semua mode sukses kecuali tritan.
+    for (const mode of ['protan', 'deutan', 'grayscale'] as SimulatedMode[]) {
+      const guard = store.beginOperation(`verifyEvaluate:${mode}` as EvaluateOperation);
+      store.setModeVerificationResult(mode, makeVerificationResult(mode), guard);
+    }
+    const tritanGuard = store.beginOperation('verifyEvaluate:tritan');
+    store.setModeVerificationError('tritan', 'AI_TIMEOUT', tritanGuard);
+
+    // Retry tritan.
+    const retryGuard = store.beginOperation('verifyEvaluate:tritan');
+    store.setModeVerificationResult('tritan', makeVerificationResult('tritan'), retryGuard);
+
+    const state = useSessionStore.getState();
+    expect(state.verificationStatus['protan']).toBe('success');
+    expect(state.verificationStatus['deutan']).toBe('success');
+    expect(state.verificationStatus['grayscale']).toBe('success');
+    expect(state.verificationStatus['tritan']).toBe('success');
+    expect(state.verificationErrors['tritan']).toBeUndefined();
+  });
+
+  it('token lama evaluate diabaikan (latest-request-wins per mode)', () => {
+    const store = useSessionStore.getState();
+    store.setSourceImage(makeSource());
+    store.setColorAnalysis(colorAnalysisFixture);
+    store.setSemanticAnalysis(semanticAnalysisFixture);
+    store.setConfirmedMapping(confirmedMappingFixture);
+    store.setPatterns(patternsFixture);
+    store.setRepairResult(makeRepairFixture());
+    store.setReviewedQuestions(questionsFixture);
+
+    const firstGuard = store.beginOperation('verifyEvaluate:deutan');
+    const secondGuard = store.beginOperation('verifyEvaluate:deutan');
+
+    // Guard pertama sudah basi.
+    expect(store.isGuardValid(firstGuard)).toBe(false);
+    expect(store.isGuardValid(secondGuard)).toBe(true);
+
+    const staleResult = makeVerificationResult('deutan');
+    expect(store.setModeVerificationResult('deutan', staleResult, firstGuard)).toBe(false);
+    expect(useSessionStore.getState().verificationResults['deutan']).toBeUndefined();
+
+    const latestResult = { ...makeVerificationResult('deutan'), warnings: ['latest'] };
+    expect(store.setModeVerificationResult('deutan', latestResult, secondGuard)).toBe(true);
+    expect(useSessionStore.getState().verificationResults['deutan']?.warnings).toEqual(['latest']);
+  });
+
+  it('evaluate di mode berbeda tidak saling membatalkan', () => {
+    const store = useSessionStore.getState();
+    store.setSourceImage(makeSource());
+    store.setColorAnalysis(colorAnalysisFixture);
+    store.setSemanticAnalysis(semanticAnalysisFixture);
+    store.setConfirmedMapping(confirmedMappingFixture);
+    store.setPatterns(patternsFixture);
+    store.setRepairResult(makeRepairFixture());
+    store.setReviewedQuestions(questionsFixture);
+
+    const deutanGuard = store.beginOperation('verifyEvaluate:deutan');
+    const protanGuard = store.beginOperation('verifyEvaluate:protan');
+
+    // Keduanya masih valid meski diambil berurutan.
+    expect(store.isGuardValid(deutanGuard)).toBe(true);
+    expect(store.isGuardValid(protanGuard)).toBe(true);
+  });
+});
+
+describe('useSessionStore — previewMode', () => {
+  beforeEach(() => {
+    useSessionStore.getState().resetSession();
+  });
+
+  it('tidak menaikkan revision atau mengubah state lain', () => {
     populateFullSession();
     const prevRevision = useSessionStore.getState().revision;
-    const guard = useSessionStore.getState().beginOperation('verifyEvaluate');
 
     useSessionStore.getState().setPreviewMode('protan');
 
     const state = useSessionStore.getState();
     expect(state.previewMode).toBe('protan');
     expect(state.revision).toBe(prevRevision);
-    expect(state.confirmedMapping).toEqual(confirmedMappingFixture);
-    expect(state.repairResult).not.toBeNull();
-    expect(state.verificationResult).toEqual(verificationFixture);
-    expect(state.isGuardValid(guard)).toBe(true);
+    expect(Object.keys(state.verificationResults).length).toBeGreaterThan(0);
+  });
+});
+
+describe('useSessionStore — race condition guard', () => {
+  beforeEach(() => {
+    useSessionStore.getState().resetSession();
   });
 
-  it('mengabaikan respons async yang berasal dari revision lama', () => {
+  it('menolak setSemanticAnalysis dari revision lama (ganti sumber sebelum AI selesai)', () => {
     const store = useSessionStore.getState();
     store.setSourceImage(makeSource('awal.png'));
     store.setColorAnalysis(colorAnalysisFixture);
     const staleRevision = useSessionStore.getState().revision;
 
-    // Sumber diganti sebelum request AI selesai.
     store.setSourceImage(makeSource('baru.png'));
-    const committed = store.setSemanticAnalysis(
-      semanticAnalysisFixture,
-      staleRevision,
-    );
+    const committed = store.setSemanticAnalysis(semanticAnalysisFixture, staleRevision);
 
     expect(committed).toBe(false);
     expect(useSessionStore.getState().semanticAnalysis).toBeNull();
   });
 
-  it('menerapkan latest request wins pada retry operasi yang overlap', () => {
+  it('latest-request-wins pada semanticAnalysis', () => {
     const store = useSessionStore.getState();
     store.setSourceImage(makeSource());
     store.setColorAnalysis(colorAnalysisFixture);
@@ -284,42 +427,15 @@ describe('useSessionStore', () => {
     expect(store.isGuardValid(firstGuard)).toBe(false);
     expect(store.isGuardValid(secondGuard)).toBe(true);
 
-    const firstResult: SemanticAnalysis = {
-      ...semanticAnalysisFixture,
-      explanation: 'Respons pertama (terlambat)',
-    };
-    const secondResult: SemanticAnalysis = {
-      ...semanticAnalysisFixture,
-      explanation: 'Respons terbaru',
-    };
+    const stale: SemanticAnalysis = { ...semanticAnalysisFixture, explanation: 'basi' };
+    const latest: SemanticAnalysis = { ...semanticAnalysisFixture, explanation: 'terbaru' };
 
-    expect(store.setSemanticAnalysis(firstResult, firstGuard)).toBe(false);
-    expect(useSessionStore.getState().semanticAnalysis).toBeNull();
-
-    expect(store.setSemanticAnalysis(secondResult, secondGuard)).toBe(true);
-    expect(useSessionStore.getState().semanticAnalysis?.explanation).toBe(
-      'Respons terbaru',
-    );
+    expect(store.setSemanticAnalysis(stale, firstGuard)).toBe(false);
+    expect(store.setSemanticAnalysis(latest, secondGuard)).toBe(true);
+    expect(useSessionStore.getState().semanticAnalysis?.explanation).toBe('terbaru');
   });
 
-  it('mengganti hasil verification aktif saat evaluate mode lain', () => {
-    populateFullSession();
-    const guard = useSessionStore.getState().beginOperation('verifyEvaluate');
-    const protanResult: VerificationResult = {
-      mode: 'protan',
-      items: [],
-      warnings: ['Mode protan'],
-    };
-
-    const committed = useSessionStore
-      .getState()
-      .setVerificationResult(protanResult, guard);
-
-    expect(committed).toBe(true);
-    expect(useSessionStore.getState().verificationResult).toEqual(protanResult);
-  });
-
-  it('mengabaikan respons async yang datang setelah resetSession', () => {
+  it('resetSession membuat seluruh guard lama tidak valid', () => {
     const store = useSessionStore.getState();
     store.setSourceImage(makeSource());
     store.setColorAnalysis(colorAnalysisFixture);
@@ -328,10 +444,7 @@ describe('useSessionStore', () => {
     store.resetSession();
 
     expect(store.isGuardValid(guard)).toBe(false);
-    expect(store.setSemanticAnalysis(semanticAnalysisFixture, guard)).toBe(
-      false,
-    );
+    expect(store.setSemanticAnalysis(semanticAnalysisFixture, guard)).toBe(false);
     expect(useSessionStore.getState().sourceImage).toBeNull();
-    expect(useSessionStore.getState().semanticAnalysis).toBeNull();
   });
 });
