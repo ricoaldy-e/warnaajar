@@ -132,8 +132,8 @@ export function validatePatternConfigs(
       const config = byColor.get(c.colorId);
       return config ? [{ name: nameOf(c), ...config }] : [];
     });
-    if (ranked.some((r) => r.kind !== ORDINAL_PATTERN_KIND)) {
-      errors.push(`Data ordinal hanya memakai pola "${ORDINAL_PATTERN_KIND}" untuk semua tingkat.`);
+    if (new Set(ranked.map((r) => r.kind)).size > 1) {
+      errors.push('Data ordinal harus memakai satu keluarga pola yang sama.');
     }
     const close: string[] = [];
     for (let i = 1; i < ranked.length; i++) {

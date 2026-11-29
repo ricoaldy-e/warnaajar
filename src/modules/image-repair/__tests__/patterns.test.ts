@@ -163,12 +163,15 @@ describe('validatePatternConfigs', () => {
     ['terbalik', config('a', 8), config('b', 16), 'lebih rapat'],
     ['sama', config('a', 8), config('b', 8), 'lebih rapat'],
     ['sama setelah dibulatkan', config('a', 10.4), config('b', 10.2), 'lebih rapat'],
-    ['beda keluarga', config('a', 16), config('b', 8, 'dots'), 'hanya memakai pola "diagonal"'],
-    ['seragam tapi bukan diagonal', config('a', 16, 'dots'), config('b', 8, 'dots'), 'hanya memakai pola "diagonal"'],
+    ['beda keluarga', config('a', 16), config('b', 8, 'dots'), 'satu keluarga pola'],
   ])('menolak ordinal %s', (_, a, b, message) => {
     const { errors } = check([a, b], 'ordinal');
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain(message);
+  });
+
+  it('menerima pilihan guru untuk keluarga pola ordinal yang seragam', () => {
+    expect(check([config('a', 16, 'dots'), config('b', 8, 'dots')], 'ordinal').errors).toEqual([]);
   });
 
   it('selisih rapat dengan arah benar hanya warning', () => {

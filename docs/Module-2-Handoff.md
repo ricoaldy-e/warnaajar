@@ -3,6 +3,10 @@
 Tanggal audit: 28 November 2026, Asia/Jakarta. Owner: Steven.
 
 **Status: MODULE 2 READY FOR INTEGRATION. FULL APPLICATION E2E belum lulus/tersedia.**
+**Pembaruan merge Modul 2–3:** guard engine untuk 1–4 kategori, konfigurasi lengkap,
+jenis categorical unik, dan ordinal satu keluarga dengan urutan kerapatan sudah diterapkan.
+Lihat [laporan integrasi](Module-2-3-Integration-Report.md); bagian Phase 6 di bawah merupakan
+catatan historis dan tidak membuktikan integrasi UI atau simulasi Icul saat ini.
 Tidak ada blocker P0 internal Module 2 yang ditemukan dalam audit ini. Modul Icul/UI Nepa belum
 tersedia; gap Rico dijelaskan di bawah. Status ini tidak menyatakan seluruh aplikasi siap rilis.
 
@@ -355,13 +359,13 @@ ilustratif CONTRACTS: repairImage(source, swatches, categories, dataType, config
 Client-only ImageData/Canvas; jangan panggil dari route server atau render SSR. Gunakan source
 asli setiap re-render dan ekspor repair normal. Tampilkan seluruh warnings dan cek applied/included.
 
-Gap yang perlu ditangani Rico/Nepa sebelum release aplikasi:
+Status setelah merge dan gap yang perlu ditangani sebelum release aplikasi:
 
 | Gap | Bukti aktual | Tindak lanjut owner |
 |---|---|---|
-| >4 kategori belum hard-block di engine | patterns.ts mengembalikan empat categorical + warning; ordinal sampai 19; tests mempertahankan ini | Rico selaraskan guard v1.1; Nepa hard-block sebelum repair, bukan sekadar sebelum prepare |
-| Config kategori hilang/jenis categorical duplikat masih warning | validatePatternConfigs; renderer hanya menolak errors | Rico/Nepa cegah konfigurasi final invalid sesuai FR-08 |
-| Ordinal beda keluarga/urutan spacing salah masih warning | patterns.ts + patterns.test.ts | Rico/Nepa cegah final invalid; included max4 tetap |
+| >4 kategori | Engine kini hard-block categorical dan ordinal, tanpa repair parsial | Nepa tetap harus memblokir di UI dan memeriksa satu visual |
+| Config hilang atau categorical duplikat | Validasi engine kini menghasilkan errors dan membatalkan repair | Nepa tampilkan errors agar guru dapat memperbaiki |
+| Ordinal beda keluarga/urutan spacing salah | Validasi engine kini menolak konfigurasi tersebut | Nepa jaga pilihan satu keluarga dan urutan kerapatan |
 | Shared signature ilustratif berbeda API nyata | CONTRACTS façade vs README/index Rico | Nepa gunakan README aktual; tim koordinasikan dokumen, tanpa mengubah tipe sepihak |
 | Garis tipis/legenda mini/teks kontras rendah | keterbatasan README Rico | UI tampilkan warning/preview dan jangan klaim repair penuh |
 
@@ -435,7 +439,8 @@ Tidak diubah sepihak pada Phase 6:
 - [x] Error/timeout/cancellation/log/secret ditinjau; tidak ada P0 internal yang ditemukan.
 - [x] Regression/build PASS dan handoff tersedia; tidak commit/push/merge/deploy.
 - [ ] Icul menyediakan implementasi nyata, stabilitas ID dan simulasi teruji.
-- [ ] Rico/Nepa menutup guard >4/config invalid dan menyelaraskan pemanggilan API engine.
+- [x] Engine menutup guard >4/config invalid; API aktual dicatat di README Rico.
+- [ ] Nepa menghubungkan guard dan API engine pada UI.
 - [ ] Nepa mengimplementasikan review/state/orkestrasi/invalidation/report/download.
 - [ ] Tim memperbarui referensi provider/status bersama dan menyepakati wrapper shared types bila diperlukan.
 - [ ] E2E website lengkap tersedia dan lulus sebelum klaim rilis aplikasi.
@@ -446,5 +451,5 @@ dijamin hilang; server tidak membuktikan mode/versi/dimensi dari piksel. Provide
 perilaku atau timeout. Uji AI bukan uji manusia CVD, diagnosis atau jaminan aksesibilitas klinis.
 
 **Blocker internal Module 2: tidak ditemukan pada scope dan bukti yang diuji.** Blocker aplikasi
-adalah implementasi/integrasi Icul/Nepa, gap guard Rico dan E2E yang belum tersedia. Berhenti pada
-handoff ini; perubahan modul anggota lain atau commit/push/deploy menunggu izin pemilik task.
+adalah integrasi Icul/Nepa dan E2E aplikasi yang belum tersedia. Handoff Phase 6 di atas mencatat
+kondisi saat audit tersebut; lihat laporan integrasi terbaru untuk perubahan setelahnya.
