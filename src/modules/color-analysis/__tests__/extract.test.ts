@@ -3,7 +3,7 @@
 import { differenceEuclidean } from 'culori';
 import { describe, expect, it } from 'vitest';
 import type { ColorSwatch } from '@/types';
-import { DEFAULT_MAX_COLORS, MERGE_OKLAB_DISTANCE, extractColors } from '..';
+import { DEFAULT_MAX_COLORS, MERGE_OKLAB_DISTANCE, MIN_SWATCH_PIXEL_SHARE, extractColors } from '..';
 
 type Rgba = readonly [number, number, number, number];
 
@@ -207,5 +207,54 @@ describe('extractColors', () => {
     // #FFFFB2 sering dipakai sebagai kategori ordinal terendah (ΔE00 ±21 dari putih).
     const result = extractColors(image(10, 10, (x) => (x < 5 ? rgb('#FFFFFF') : rgb('#FFFFB2'))));
     expect(hexes(result).sort()).toEqual(['#FFFFB2', '#FFFFFF']);
+  });
+});
+
+// PRD-01 §7 v1.1: batas 1–4 kategori informasi milik mapping/UI, bukan batas jumlah swatch ekstraksi.
+// Fixture diagram batang sintetis: warna datar, luas tiap area diketahui (ground truth di komentar).
+const BACKGROUND = '#FFFFFF';
+const TEXT = '#222222';
+
+/** Diagram batang: batang ke-i berwarna `colors[i]` dengan tinggi `heights[i]`, sumbu dan teks label berwarna TEXT. */
+function barChart(width: number, height: number, colors: readonly string[], heights: readonly number[]): ImageData {
+  const axisY = height - 30; // sumbu setebal 2 px di axisY..axisY+1
+  const textTop = height - 15; // "teks": goresan vertikal 1 px tiap 3 px, setinggi 10 px
+  return image(width, height, (x, y) => {
+    const bar = Math.floor((x - 10) / 35);
+    const inBar = x >= 10 && bar < colors.length && (x - 10) % 35 < 25;
+    if (inBar && y < axisY && y >= axisY - heights[bar]) return rgb(colors[bar]);
+    if (x >= 5 && x < width - 5 && (y === axisY || y === axisY + 1)) return rgb(TEXT);
+    if (inBar && y >= textTop && y < textTop + 10 && x % 3 === 0) return rgb(TEXT);
+    return rgb(BACKGROUND);
+  });
+}
+
+describe('extractColors — jumlah kategori (PRD-01 §7 v1.1)', () => {
+  it('empat kategori + latar + teks menghasilkan enam swatch dengan hex persis', () => {
+    // 160×130 = 20.800 px. Batang 25 px × tinggi 80/60/40/20 = 2.000/1.500/1.000/500 px (≥ 2,4%).
+    // Teks + sumbu: sumbu 150 × 2 = 300 px + goresan teks 33 × 10 = 330 px, total 630 px (3,0%). Sisanya latar.
+    const categories = ['#1B9E77', '#D95F02', '#7570B3', '#E7298A'];
+    const result = extractColors(barChart(160, 130, categories, [80, 60, 40, 20]));
+    expectContractFormat(result);
+    expect(result.length).toBeGreaterThanOrEqual(6);
+    expect(hexes(result).sort()).toEqual([...categories, BACKGROUND, TEXT].sort());
+    expect(result[0].hex).toBe(BACKGROUND); // pangsa terbesar
+  });
+
+  it('delapan kategori tidak dipotong menjadi empat; hanya warna di bawah MIN_SWATCH_PIXEL_SHARE yang dibuang', () => {
+    // 300×200 = 60.000 px. Batang 25 px × tinggi 150..30 dan 8: batang terkecil 200 px (0,33%).
+    // Titik #00BFFF 5×5 = 25 px (0,04%) sengaja di bawah batas pangsa: tidak terekstraksi, ambil lewat picker.
+    const categories = ['#1B9E77', '#D95F02', '#7570B3', '#E7298A', '#66A61E', '#E6AB02', '#A6761D', '#666666'];
+    const chart = barChart(300, 200, categories, [150, 130, 110, 90, 70, 50, 30, 8]);
+    for (let y = 5; y < 10; y++) for (let x = 280; x < 285; x++) chart.data.set(rgb('#00BFFF'), (y * 300 + x) * 4);
+    expect(25 / (300 * 200)).toBeLessThan(MIN_SWATCH_PIXEL_SHARE);
+    expect(200 / (300 * 200)).toBeGreaterThanOrEqual(MIN_SWATCH_PIXEL_SHARE);
+
+    const result = extractColors(chart);
+    expectContractFormat(result);
+    expect(result.length).toBeGreaterThan(4);
+    expect(result.length).toBeLessThanOrEqual(DEFAULT_MAX_COLORS);
+    expect(hexes(result).sort()).toEqual([...categories, BACKGROUND, TEXT].sort());
+    expect(hexes(result)).not.toContain('#00BFFF');
   });
 });

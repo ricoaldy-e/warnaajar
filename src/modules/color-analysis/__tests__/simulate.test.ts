@@ -204,3 +204,64 @@ describe('simulateCvd', () => {
     expect(() => simulateCvd(bad({ colorSpace: 'display-p3' }), 'normal')).toThrow(RangeError);
   });
 });
+
+// PRD-01 §7 v1.1: fungsi simulasi yang sama dipakai untuk gambar sumber dan gambar repair, empat mode uji.
+// Gambar "repair" di sini sintetis (sumber + garis pola), bukan keluaran repairImage Modul 3: bagi simulateCvd
+// keduanya sama-sama ImageData sRGB berdimensi sama, dan test ini tidak menambah ketergantungan ke modul lain.
+describe('simulateCvd — gambar sumber dan gambar repair (PRD-01 §7 v1.1)', () => {
+  const WIDTH = 24;
+  const HEIGHT = 16;
+  const isPattern = (x: number, y: number) => y >= 4 && y < 12 && (x + y) % 4 === 0;
+  const pixelOf = (x: number, y: number): number[] => {
+    if (x === 0 && y === 0) return [255, 255, 255, 0]; // transparan penuh
+    if (x === WIDTH - 1 && y === 0) return [255, 255, 255, 128]; // semi-transparan
+    if (y < 4 || y >= 12) return [255, 255, 255, 255]; // latar
+    return x < WIDTH / 2 ? [...channels('#D95F02'), 255] : [...channels('#1B9E77'), 255];
+  };
+  // Pola hitam pada kategori kiri, putih pada kategori kanan: netral, jadi tetap berbeda dari kategorinya di semua mode.
+  const patternOf = (x: number): number[] => (x < WIDTH / 2 ? [0, 0, 0, 255] : [255, 255, 255, 255]);
+  const build = (pixel: (x: number, y: number) => number[]) =>
+    image(Array.from({ length: WIDTH * HEIGHT }, (_, i) => pixel(i % WIDTH, Math.floor(i / WIDTH))), WIDTH);
+  const source = () => build(pixelOf);
+  const repair = () => build((x, y) => (isPattern(x, y) ? patternOf(x) : pixelOf(x, y)));
+
+  it('keempat mode uji: dimensi, alpha, dan colorSpace tetap pada sumber maupun repair', () => {
+    for (const input of [source(), repair()]) {
+      for (const mode of SIMULATED) {
+        const out = simulateCvd(input, mode);
+        expect(out.data).not.toBe(input.data);
+        expect([out.width, out.height, out.data.length, out.colorSpace]).toEqual([WIDTH, HEIGHT, input.data.length, 'srgb']);
+        for (let p = 3; p < out.data.length; p += 4) expect(out.data[p]).toBe(input.data[p]);
+      }
+    }
+  });
+
+  it('sumber dan repair tidak termutasi setelah delapan simulasi before/after', () => {
+    const before = source();
+    const after = repair();
+    const beforeCopy = new Uint8ClampedArray(before.data);
+    const afterCopy = new Uint8ClampedArray(after.data);
+    for (const mode of SIMULATED) {
+      simulateCvd(before, mode);
+      simulateCvd(after, mode);
+    }
+    expect(before.data).toEqual(beforeCopy);
+    expect(after.data).toEqual(afterCopy);
+  });
+
+  it('per mode, simulasi repair berbeda dari simulasi sumber tepat pada piksel pola', () => {
+    const before = source();
+    const after = repair();
+    for (const mode of SIMULATED) {
+      const simBefore = simulateCvd(before, mode).data;
+      const simAfter = simulateCvd(after, mode).data;
+      for (let i = 0; i < WIDTH * HEIGHT; i++) {
+        const p = i * 4;
+        const differs = [0, 1, 2].some((c) => simBefore[p + c] !== simAfter[p + c]);
+        expect(differs, `mode ${mode}, piksel (${i % WIDTH}, ${Math.floor(i / WIDTH)})`).toBe(
+          isPattern(i % WIDTH, Math.floor(i / WIDTH)),
+        );
+      }
+    }
+  });
+});
