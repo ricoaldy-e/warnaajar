@@ -1,12 +1,14 @@
-# WarnaAjar — Data & Integration Contracts v1.0
+# WarnaAjar — Data & Integration Contracts v1.1
 
-**Status:** Baseline untuk disepakati tim sebelum integrasi.  
+**Status:** v1.1 Final MVP Scope — sinkronisasi keputusan produk dan fondasi API; belum membuktikan implementasi lulus E2E.  
 **Basis:** `PRD.md` §8, FR-01–13, dan `PRD-01-Icul.md`, `PRD-02-Steven.md`, `PRD-03-Rico.md`, `PRD-04-Nepa.md` (khususnya §4 masing-masing).  
 **Scope:** P0 MVP; tanpa database, autentikasi, penyimpanan permanen atau backend terpisah.
 
-Dokumen ini memperinci kontrak Master PRD, bukan menambah fitur. Tipe inti di §2 disalin dari Master PRD tanpa perubahan. Bentuk `ConfirmedMapping`, nama field multipart yang belum ditentukan, contoh signature, aturan validasi detail, dan kode error di bawah adalah usulan penguncian integrasi; sepakati sebelum implementasi bersama. Jika repo sudah memiliki kontrak yang sesuai, jangan buat duplikat atau mengganti sepihak. Jika ada konflik, koordinasikan dan revisi Master PRD/kontrak bersama sebelum coding.
+Dokumen ini memperinci kontrak Master PRD, bukan menambah fitur. Tipe inti di §2 disalin dari Master PRD tanpa perubahan. Field multipart dan kode error mengikuti fondasi API yang sudah dibuat. Wrapper `ConfirmedMapping`, `AnalysisContext`, `ApiErrorResponse` di §2.1 masih usulan penambahan shared types; gunakan schema internal yang sudah ada sampai disepakati. Contoh signature façade dan parameter yang belum final tetap perlu koordinasi. Jika repo sudah memiliki kontrak yang sesuai, jangan buat duplikat atau mengganti sepihak. Jika ada konflik, koordinasikan dan revisi Master PRD/kontrak bersama sebelum coding.
 
 ## 1. Ownership & aturan umum
+
+MVP mendukung satu visual per gambar, dengan 1–4 kategori informasi yang dipetakan berdasarkan warna; swatch teks, latar, grid dan dekorasi tidak dihitung sebagai kategori. Jika lebih dari empat kategori informasi atau terdapat beberapa visual, tetap izinkan analisis warna dan simulasi, tetapi blok repair otomatis dan jelaskan batasan. Jangan mengecualikan kategori informasi yang sebenarnya relevan hanya untuk melewati batas. Keempat mode uji adalah `protan`, `deutan`, `tritan`, `grayscale` (grayscale adalah pengujian tambahan tanpa warna, bukan diagnosis). Guru tidak memilih jenis CVD siswa; pemilih mode hanya mengubah preview. Sistem menyiapkan empat simulasi sumber dan empat simulasi repair dari satu hasil repair normal; boleh menghasilkan secara bertahap sesuai kebutuhan memori, tanpa mengubah cakupan empat mode. Satu repair normal dan satu PNG export. Shared types inti tidak berubah. Batasan multi-visual diverifikasi melalui review guru/dukungan visual; tidak menambah detector multi-chart atau field API.
 
 | Owner | Input utama | Output / tanggung jawab |
 |---|---|---|
@@ -15,11 +17,11 @@ Dokumen ini memperinci kontrak Master PRD, bukan menambah fitur. Tipe inti di §
 | Rico (M3) | ImageData sumber, swatch, mapping terkonfirmasi, PatternConfig[] | Rekomendasi pola, RepairResult, PNG Blob |
 | Nepa (M4) | Seluruh output modul | UI, konfirmasi mapping/kunci, orchestration, Zustand, preview, report, download |
 
-- Satu sumber tipe bersama: rekomendasi `src/types/warnaajar.ts` (atau lokasi existing yang disepakati). Jangan mendefinisikan ulang tipe di setiap modul. Zod di server harus sesuai bentuk tersebut; tidak perlu library/package tambahan.
+- Satu sumber tipe bersama: `src/types/index.ts` yang sudah ada. Jangan mendefinisikan ulang tipe di setiap modul. Zod di server harus sesuai bentuk tersebut; tidak perlu library/package tambahan.
 - Gunakan camelCase dan literal enum persis. TypeScript strict; tanpa `any`.
 - ID warna adalah string unik dan stabil dalam satu revisi analisis. Hex bukan ID. ID pertanyaan unik dalam satu set. Tidak perlu ID tabel, foreign key SQL atau session ID server.
 - `ImageData`, `File`, `Blob`, dan object URL adalah data client. Tidak dikirim sebagai JSON. Metadata API adalah JSON; binary image dikirim sebagai multipart file.
-- Gambar asli immutable. Analisis, preview, repair, dan export tidak mengubah gambar sumber. Hasil sesi hanya berada di memori browser (Zustand tanpa persist). API stateless; gambar untuk AI diteruskan ke penyedia Gemini, bukan disimpan oleh aplikasi.
+- Gambar asli immutable. Analisis, preview, repair, dan export tidak mengubah gambar sumber. Hasil sesi hanya berada di memori browser (Zustand tanpa persist). API stateless; gambar untuk AI diteruskan ke penyedia CosmosIn, bukan disimpan oleh aplikasi.
 
 ## 2. Shared TypeScript types (Master PRD §8.1)
 
@@ -129,8 +131,8 @@ export interface ApiErrorResponse {
 | ColorConflict | Kedua ID terdapat pada colors, tidak sama; mode bukan normal; deltaE angka finite >= 0; pasangan tidak duplikat per mode (A/B sama dengan B/A). |
 | ColorAnalysisResult | threshold finite positif; conflicts hanya pasangan yang memenuhi aturan ambang internal (usulan: deltaE < threshold). Satu nilai threshold untuk semua mode; tidak dijadikan ambang klinis. |
 | SemanticAnalysis | Enum sesuai shared types. ID kategori merujuk pada swatch input; paling banyak satu mapping per ID dalam MVP. Tidak boleh menebak warna/ID baru. Jika tidak diketahui gunakan null/unknown + warning. |
-| ConfirmedMapping | Setiap ID valid dan unik; minimal satu kategori included; setiap included punya label nonkosong; semua swatch ditinjau, yang tidak relevan dikecualikan. Unknown tidak boleh lanjut repair. |
-| Categorical mapping | order null. |
+| ConfirmedMapping | Setiap ID valid dan unik; 1–4 kategori included; setiap included punya label nonkosong; semua swatch ditinjau, yang tidak relevan dikecualikan. Unknown tidak boleh lanjut repair. |
+| Categorical mapping | order null; konfigurasi final memakai jenis pola berbeda per kategori. |
 | Ordinal mapping | Included mempunyai order bilangan bulat unik, diusulkan 1..N dari rendah ke tinggi. Excluded order null. |
 | PatternConfig | Tepat satu konfigurasi per kategori included; tidak ada ID asing/excluded/duplikat; spacingPx finite positif dalam batas yang disepakati. |
 | RepairResult | image baru dengan dimensi dan alpha sumber; appliedColorIds unik dan subset included, hanya jika pola benar-benar diterapkan. Warning jika gagal/ambigu; tidak berarti sertifikat aksesibilitas. |
@@ -173,11 +175,13 @@ exportPng(image: ImageData): Promise<Blob>
 ```
 
 - Repair hanya dari sumber normal, bukan gambar hasil simulasi atau repair sebelumnya.
-- Categorical: pola berbeda. Jika kategori melebihi jumlah pola yang layak atau konfigurasi terlalu mirip, beri warning dan/atau blok konfigurasi tidak aman. Ordinal: satu keluarga arsir, spacing makin kecil untuk order makin tinggi.
+- Categorical: 1–4 kategori dengan jenis pola berbeda; guru bebas memilih dari empat jenis dan spacing valid. Blok repair/rekomendasi dengan >4 kategori included atau jenis pola duplikat pada konfigurasi final. Ordinal: satu keluarga arsir, spacing makin kecil untuk order makin tinggi. Periksa warning/preview bila area terlalu kecil atau ambigu.
 - Legenda dan isi kategori memakai konfigurasi sama. Lindungi teks/angka/batas dan area non-target. Bila mask ambigu, jangan mengklaim keberhasilan; keluarkan warning dan jangan aplikasikan area yang tidak aman.
 - Export PNG valid dari `RepairResult.image` terbaru; tidak perlu AI verification berhasil. Dimensi tetap sesuai sumber yang diterima.
 
 ## 5. Kontrak HTTP (Steven ↔ Nepa)
+
+CosmosIn melalui SDK `openai` (Chat Completions OpenAI-compatible), model `deepseek-v4.1-flash` melalui env server `COSMOS_MODEL`, `COSMOS_BASE_URL=https://api.cosmosin.io/v1`, dan `COSMOS_API_KEY`. Strict JSON Schema + validasi Zod runtime; non-streaming, retry otomatis 0, timeout 45.000 ms per panggilan, max output 2048 token. Tidak ada fallback model/provider. POC kemampuan berhasil; live route analyze masih perlu debugging (HTTP 502 AI_INVALID_RESPONSE pada smoke awal). Batas AI: 1.5 MiB (1.572.864 byte) per gambar, 3.5 MiB (3.670.016 byte) total body multipart aktual, 64 KiB (65.536 byte) total field teks/metadata UTF-8. Ini bukan batas gambar sumber/export. Client menyiapkan salinan AI dengan legenda/pola tetap terbaca; server membatasi stream aktual dan memeriksa MIME/signature, bukan decode penuh. Wire schema strict boleh berbeda dari bentuk publik (object root; required nullable bila perlu), tetapi output publik tetap sesuai shared types. Jangan menambah field atau endpoint.
 
 Hanya dua route: `POST /api/analyze` dan `POST /api/verify`. Request `multipart/form-data`; response JSON langsung (tanpa wrapper `data` pada sukses). Field JSON adalah **string JSON.stringify(...)**, bukan object FormData atau base64. File adalah Blob/File PNG atau JPEG valid. Jangan menyetel header Content-Type manual di fetch browser karena browser membuat boundary. Semua request membawa data yang diperlukan; tidak ada server session atau endpoint upload terpisah.
 
@@ -189,7 +193,7 @@ Hanya dua route: `POST /api/analyze` dan `POST /api/verify`. Request `multipart/
 | analysis | JSON ColorAnalysisResult | Ya | Swatch, konflik, threshold dari Icul |
 | context | JSON AnalysisContext | Tidak | subject/grade jika pengguna mengisi |
 
-Response HTTP 200: `SemanticAnalysis`. AI hanya memahami konteks dan menyarankan pola; bukan sumber ΔE. Server validasi enum, ID, duplikasi, bentuk output; unknown/null harus jujur dan ada warning relevan.
+Response HTTP 200: `SemanticAnalysis`. AI hanya memahami konteks dan menyarankan pola; bukan sumber ΔE. Analyze dapat mengembalikan >4 kategori agar temuan tidak hilang; batas diterapkan sebelum repair/prepare. Server validasi enum, ID, duplikasi, bentuk output; unknown/null harus jujur dan ada warning relevan.
 
 ```ts
 const form = new FormData();
@@ -208,7 +212,7 @@ const response = await fetch('/api/analyze', { method: 'POST', body: form });
 | image | binary PNG/JPEG | Ya | Gambar asli normal, bukan versi repair |
 | mapping | JSON ConfirmedMapping | Ya | Pemetaan yang sudah ditinjau guru |
 
-Response HTTP 200: `VerificationQuestion[]` (array langsung, 2–3 pertanyaan). Nepa wajib memberikan kesempatan meninjau kunci sebelum evaluate. Jika AI tidak bisa menghasilkan pertanyaan yang didukung gambar, kembalikan error yang sesuai; tidak membuat kunci palsu.
+Response HTTP 200: `VerificationQuestion[]` (array langsung, 2–3 pertanyaan). Nepa wajib memberikan kesempatan meninjau/mengoreksi pertanyaan dan kunci sebelum evaluate. Prepare sekali per sumber/mapping; jika bukti tidak cukup gunakan 422 INSUFFICIENT_EVIDENCE. Jika AI tidak bisa menghasilkan pertanyaan yang didukung gambar, kembalikan error yang sesuai; tidak membuat kunci palsu.
 
 ```ts
 const form = new FormData();
@@ -218,7 +222,7 @@ form.append('mapping', JSON.stringify(confirmedMapping));
 const response = await fetch('/api/verify', { method: 'POST', body: form });
 ```
 
-Server prepare dapat memvalidasi bentuk mapping, ID unik dan urutan, tetapi tidak memiliki daftar swatch dari request analyze sebelumnya; validasi referensi ID terhadap swatch aktif dilakukan Nepa sebelum request. Jangan menganggap ID dapat dicek terhadap penyimpanan server.
+Server prepare memvalidasi bentuk mapping, jumlah included 1–4, ID unik dan urutan, tetapi tidak memiliki daftar swatch dari request analyze sebelumnya; validasi referensi ID terhadap swatch aktif dilakukan Nepa sebelum request. Jangan menganggap ID dapat dicek terhadap penyimpanan server.
 
 ### 5.3 POST /api/verify — evaluate
 
@@ -230,7 +234,7 @@ Server prepare dapat memvalidasi bentuk mapping, ID unik dan urutan, tetapi tida
 | mode | string SimulatedMode | Ya | Mode sama untuk before & after |
 | questions | JSON VerificationQuestion[] | Ya | Pertanyaan dan kunci yang sudah ditinjau |
 
-Response HTTP 200: `VerificationResult` (satu mode per request). Nepa menggunakan mode konflik yang dipilih atau konflik terberat; tidak wajib memanggil semua mode. Before/after dibuat memakai fungsi Icul dengan mode yang sama; salinan untuk AI menggunakan skala yang sebanding dan pola/legenda masih terlihat. Server memvalidasi format dan enum; konsistensi versi gambar dan penerapan mode adalah tanggung jawab client (server tidak bisa membuktikannya hanya dari pixel request).
+Response HTTP 200: `VerificationResult` (satu mode per request). Nepa otomatis menjalankan evaluate untuk empat mode setelah guru memulai Uji Terbaca; satu set soal/kunci yang ditinjau digunakan kembali. Satu E2E lengkap yang berhasil tanpa retry memakai 10 panggilan AI: 1 analyze + 1 prepare + 8 penjawaban (2 per mode). Orkestrasi empat evaluate di client, satu mode per request, disarankan berurutan untuk mengurangi risiko rate limit. Setiap mode punya status pending/running/success/error dan hasil sendiri. Retry eksplisit hanya pada mode gagal; keberhasilan mode lain tidak dihapus. Jangan tampilkan kegagalan sebagai skor nol. Jika sumber/mapping/pola/kunci berubah, abaikan/batalkan hasil kedaluwarsa. Before/after dibuat memakai fungsi Icul dengan mode yang sama; salinan untuk AI menggunakan skala yang sebanding dan pola/legenda masih terlihat. Server memvalidasi format dan enum; konsistensi versi gambar dan penerapan mode adalah tanggung jawab client (server tidak bisa membuktikannya hanya dari pixel request).
 
 ```ts
 const form = new FormData();
@@ -246,7 +250,7 @@ Steven harus memisahkan tiga proses:
 
 1. Prepare menghasilkan pertanyaan dan kunci dari sumber asli dan mapping.
 2. Evaluate memanggil penjawab **secara terpisah** untuk before dan after. Prompt penjawab hanya gambar versi tersebut + `{ id, question }[]` identik; tidak menyertakan expectedAnswer, mapping, jawaban sebelumnya, gambar versi lain atau sumber normal. Jangan gunakan chat history yang mengandung kunci.
-3. Setelah jawaban tersedia, server membandingkan dengan kunci menggunakan normalisasi sederhana atau penilai terpisah yang terdokumentasi. `correct` hanya untuk jawaban yang benar; `uncertain` jika tidak dapat ditentukan. Provider failure total dikembalikan sebagai error, bukan skor 0 atau hasil sukses palsu.
+3. Setelah jawaban tersedia, server membandingkan dengan kunci. Bandingkan jawaban terhadap kunci di server dengan normalisasi sederhana (Unicode, whitespace, kapitalisasi; pertahankan angka, satuan, dan operator bermakna). Exact match setelah normalisasi = correct; jawaban berbeda = incorrect; null/tidak dapat ditentukan = uncertain. Tidak ada panggilan AI penilai tambahan; keterbatasan sinonim dicatat. Kegagalan salah satu panggilan penjawab membuat request mode itu gagal, bukan skor 0 atau hasil sukses palsu; mode lainnya tetap dipertahankan di client.
 
 ### 5.4 Error response
 
@@ -256,7 +260,7 @@ Semua kegagalan route mengikuti bentuk Master PRD, misalnya:
 {"error":{"code":"INVALID_INPUT","message":"Gambar atau metadata tidak valid."}}
 ```
 
-Usulan kode yang dikunci bersama (bukan endpoint tambahan):
+Kode error yang dipakai fondasi API (bukan endpoint tambahan):
 
 | HTTP | code | Kapan |
 |---|---|---|
@@ -364,7 +368,7 @@ const result: RepairResult = {
 ]
 ```
 
-Nepa memperlihatkan kunci untuk review. Set yang disetujui dikirim bersama dua gambar hasil simulasi mode sama melalui evaluate.
+Nepa memperlihatkan kunci untuk review. Set yang disetujui dipakai ulang untuk empat request evaluate, masing-masing dengan dua gambar simulasi mode yang sama.
 
 ### 6.7 Steven → Nepa: VerificationResult (evaluate)
 
@@ -383,7 +387,7 @@ Nepa memperlihatkan kunci untuk review. Set yang disetujui dikirim bersama dua g
 }
 ```
 
-Report dari contoh: 1/3 benar sebelum dan 3/3 setelah. `uncertain` bukan benar. Data ini ilustrasi, bukan bukti peningkatan manusia. Jangan mengirim persentase dari AI; hitung berdasarkan items aktual.
+Report mode deutan dari contoh: 1/3 benar sebelum dan 3/3 setelah. Tiga mode lain harus memakai response masing-masing, bukan menyalin angka contoh ini. `uncertain` bukan benar. Data ini ilustrasi, bukan bukti peningkatan manusia. Jangan mengirim persentase dari AI; hitung berdasarkan items aktual.
 
 ## 7. State contract — Nepa
 
@@ -403,13 +407,15 @@ interface SessionData {
   patterns: PatternConfig[];
   repairResult: RepairResult | null;
   reviewedQuestions: VerificationQuestion[] | null;
-  verificationResult: VerificationResult | null;
+  verificationResults: Partial<Record<SimulatedMode, VerificationResult>>;
+  verificationStatus: Partial<Record<SimulatedMode, 'pending' | 'running' | 'success' | 'error'>>;
+  verificationErrors: Partial<Record<SimulatedMode, string>>;
   previewMode: CvdMode;
   revision: number;
 }
 ```
 
-`revision` adalah counter lokal untuk mencegah stale async response; bukan versi database. `reviewedQuestions` null sampai kunci disetujui. Loading/error per operasi serta cancellation dapat menggunakan state minimal yang sesuai repo. `verificationResult: null` berarti belum ada hasil valid; tidak berarti skor nol. Mode uji berasal dari pilihan eksplisit, bukan wajib sama dengan previewMode. Satu hasil aktif cukup.
+`revision` adalah counter lokal untuk mencegah stale async response; bukan versi database. `reviewedQuestions` null sampai kunci disetujui. Loading/error dan cancellation menggunakan state minimal sesuai repo. Mode tanpa hasil valid berarti belum diuji/gagal, bukan skor nol. Mode evaluasi otomatis empat mode, tidak tergantung previewMode. Key hasil harus sama dengan `result.mode`. Status/error per mode adalah state client, bukan response HTTP baru. Bentuk state di atas adalah rancangan minimal; nama lokal boleh disesuaikan tanpa mengubah perilaku.
 
 | Aksi | Wajib invalidasi/reset |
 |---|---|
@@ -419,10 +425,10 @@ interface SessionData {
 | Ubah pola | Hapus repair lama dan verification; render ulang sumber. Set pertanyaan yang masih valid untuk sumber/mapping boleh dipertahankan. |
 | Ubah mode preview | Tidak mengubah mapping/repair/verification; label hasil uji dengan mode asli |
 | Ubah set pertanyaan/kunci | Batalkan hasil verification lama; review ulang |
-| Evaluate mode lain | Hasil baru mengganti hasil aktif; jangan tampilkan hasil lama sebagai hasil mode baru |
+| Evaluate / retry satu mode | Simpan/ganti hanya hasil, status dan error mode tersebut; pertahankan mode lain yang masih valid |
 | Download | Tidak mengubah sumber atau data analisis |
 
-Setiap perubahan yang membatalkan request terkait harus mengabaikan atau membatalkan request tersebut. Gunakan revision/request token minimal, misalnya tangkap revision saat memulai operasi dan cek lagi sebelum commit hasil. Untuk retry/operasi sejenis yang overlap, latest request wins (request token atau AbortController); perubahan preview saja tidak membatalkan kerja yang tidak terkait. Lepaskan object URL yang sudah tidak dipakai.
+Setiap perubahan yang membatalkan request terkait harus mengabaikan atau membatalkan request tersebut. Gunakan revision/request token minimal, misalnya tangkap revision saat memulai operasi dan cek lagi sebelum commit hasil. Untuk retry/operasi sejenis yang overlap, latest request wins pada operasi/mode yang sama (request token atau AbortController); evaluate antar-mode tidak saling membatalkan; perubahan preview saja tidak membatalkan kerja yang tidak terkait. Lepaskan object URL yang sudah tidak dipakai.
 
 ## 8. Kontrak report dan export
 
@@ -431,7 +437,7 @@ Tidak perlu tipe tabel atau API report terpisah. Nepa menurunkan ringkasan dari 
 - Potensi konflik = `colorAnalysis.conflicts`, dengan mode dan deltaE; tidak otomatis berkurang karena pattern.
 - Kategori target = mapping included. Jumlah kategori berpola = `repairResult.appliedColorIds.length`; kategori target yang tidak tercantum dilaporkan belum tertangani. Jangan menganggap semua pasangan konflik terselesaikan hanya berdasarkan ID yang berpola; perhatikan warning dan konfigurasi pembeda.
 - Uji Terbaca = `items.filter(item => item.before.status === 'correct').length` dan versi after, dibagi jumlah pertanyaan valid dalam set yang dievaluasi. `uncertain` masuk denominator jika pertanyaannya valid dan jawabannya tidak pasti; bukan benar. Jika set/kunci belum valid atau request gagal, tampilkan belum diuji/gagal, bukan persentase 0 atau 100.
-- Selalu tampilkan mode uji, warning, dan bahwa evaluasi AI bersifat heuristik, bukan pembuktian kemampuan membaca manusia.
+- Tampilkan keempat mode beserta status, hasil jika sukses, warning, dan bahwa evaluasi AI bersifat heuristik, bukan pembuktian kemampuan membaca manusia. Jangan menggabungkan menjadi skor aksesibilitas absolut; pertanyaan hanya mencakup informasi yang diuji.
 - Export: Blob `image/png` dari repair normal terbaru, nama seperti `peta-warnaajar.png`. UI download lokal. Verification error tidak memblokir repair valid; beri status belum diverifikasi.
 
 ## 9. Parameter yang belum boleh dikunci sepihak
@@ -441,10 +447,10 @@ Tidak perlu tipe tabel atau API report terpisah. Nepa menurunkan ringkasan dari 
 | Ambang ΔE konflik, aturan inklusi batas, grayscale conflict | Icul + Nepa + Steven |
 | Toleransi masking (berbeda dari ambang konflik), spacing min/max, penanganan mask tumpang tindih | Rico + Icul + Nepa |
 | Maksimum file/dimensi input & export | Icul + Rico + Nepa (Master PRD mengusulkan 5 MB, sisi terpanjang 4096 px; belum final) |
-| Total batas multipart, ukuran salinan AI, timeout, env/model Gemini | Steven + Nepa; cek hosting/provider aktual dan uji POC |
+| Kuota, latency aktual dan strategi antrean request | Steven + Nepa; konfigurasi provider/limit sudah dicatat §5, live endpoint perlu diverifikasi |
 | Nama façade publik, field multipart detail & kode error usulan | Semua pemilik yang terdampak |
 
-Contoh threshold=10 dan spacing=10 di dokumen ini bukan default yang sudah disetujui. Jangan hardcode asumsi dari contoh. Tidak perlu infrastruktur tambahan untuk mengakomodasi parameter tersebut. Simpan secret dan model di env server; nama env disepakati Steven dan Nepa, tanpa NEXT_PUBLIC untuk secret.
+Contoh threshold=10 dan spacing=10 di dokumen ini bukan default yang sudah disetujui. Jangan hardcode asumsi dari contoh. Tidak perlu infrastruktur tambahan untuk mengakomodasi parameter tersebut. Simpan secret dan model di env server; nama env mengikuti §5, tanpa NEXT_PUBLIC untuk secret.
 
 ## 10. Acceptance checklist integrasi
 
@@ -452,13 +458,15 @@ Contoh threshold=10 dan spacing=10 di dokumen ini bukan default yang sudah diset
 - [ ] Fixture dari Icul valid; ID konflik dan kategori cocok dengan swatch.
 - [ ] API menolak input/output invalid, termasuk ID asing pada analyze dan enum tidak sah.
 - [ ] Repair ditolak sebelum mapping valid dikonfirmasi; ordinal dengan order invalid tidak diproses.
+- [ ] Repair/prepare menolak >4 kategori included; UI tidak menyembunyikan kategori relevan untuk lolos batas. Fixture 2/4 kategori dan >4 kategori, serta multi-visual diuji.
+- [ ] Empat pasang simulasi, satu set soal, empat evaluate per sesi penuh; status/error per mode, retry mode gagal, dan invalidasi seluruh hasil saat pola berubah.
 - [ ] Pola hanya kategori included; legenda sama; sumber tidak termutasi; hasil valid PNG normal.
 - [ ] Prepare menghasilkan set 2–3 soal yang dapat ditinjau; evaluate memakai pertanyaan dan mode sama.
 - [ ] Spy/mock membuktikan penjawab before/after terpisah dan bebas kunci, mapping serta jawaban lama.
 - [ ] Hasil verify aktual dihitung benar; error dan uncertain tidak dianggap benar.
 - [ ] Ganti sumber/koreksi mapping/pola membatalkan data turunan; async lama tidak menimpa state.
 - [ ] Download repair valid tetap tersedia saat verify gagal; tidak ada klaim lulus palsu.
-- [ ] Typecheck, lint, unit test Vitest, E2E Playwright dan build lulus; smoke Gemini asli dicatat terpisah dari mock.
+- [ ] Typecheck, lint, unit test Vitest, E2E Playwright dan build lulus; smoke CosmosIn asli dicatat terpisah dari mock.
 - [ ] Tidak ada database, auth, storage eksternal, atau endpoint CRUD.
 
 ## 11. Aturan AI coding agent
