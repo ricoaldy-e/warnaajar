@@ -56,9 +56,9 @@ export const VISUAL_TYPE_LABELS: Record<VisualType, string> = {
 };
 
 export const DATA_TYPE_LABELS: Record<DataType, string> = {
-  categorical: 'Kategorikal (pembeda kelompok)',
-  ordinal: 'Ordinal (bertingkat / berurutan)',
-  unknown: 'Belum diketahui',
+  categorical: 'Tidak berurutan',
+  ordinal: 'Berurutan (rendah → tinggi)',
+  unknown: 'Urutan belum diketahui',
 };
 
 export interface ExamplePreset {

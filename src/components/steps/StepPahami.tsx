@@ -38,11 +38,20 @@ interface StepPahamiProps {
 
 const MAX_CATEGORIES = 4;
 
-const DATA_TYPE_OPTIONS: readonly { value: DataType; label: string; title: string }[] = [
-  { value: 'categorical', label: 'Kategori', title: 'Kelompok berbeda, tanpa urutan (mis. jenis lahan)' },
-  { value: 'ordinal', label: 'Bertingkat', title: 'Ada urutan rendah ke tinggi (mis. kepadatan)' },
-  { value: 'unknown', label: 'Belum tahu', title: 'Jenis data belum diketahui' },
+// 'unknown' sengaja tidak ditawarkan: itu berarti "belum dijawab", bukan pilihan.
+const DATA_TYPE_OPTIONS: readonly { value: DataType; label: string }[] = [
+  { value: 'categorical', label: 'Tidak berurutan' },
+  { value: 'ordinal', label: 'Berurutan' },
 ];
+
+const DATA_TYPE_HINTS: Record<DataType, string> = {
+  categorical:
+    'Contoh: Hutan, Sawah, Permukiman. Setiap warna akan mendapat jenis pola yang berbeda.',
+  ordinal:
+    'Contoh: Rendah, Sedang, Tinggi. Semua warna memakai pola yang sama; makin tinggi makin rapat.',
+  unknown:
+    'Bisakah warna-warna ini diurutkan dari kecil ke besar? Pilih salah satu.',
+};
 
 export function StepPahami({ onNext }: StepPahamiProps) {
   const sourceImage = useSessionStore((s) => s.sourceImage);
@@ -189,10 +198,10 @@ export function StepPahami({ onNext }: StepPahamiProps) {
       errors.push('Hanya 1 visual per gambar. Potong gambar menjadi 1 grafik/peta dulu.');
     }
     if (draftDataType === 'unknown') {
-      errors.push('Pilih jenis data: Kategori atau Bertingkat.');
+      errors.push('Langkah 1: pilih apakah warnanya berurutan atau tidak.');
     }
     if (includedCategories.length === 0) {
-      errors.push('Nyalakan minimal 1 warna untuk diberi pola.');
+      errors.push('Langkah 2: nyalakan "Beri pola" pada minimal 1 warna.');
     } else if (includedCategories.length > MAX_CATEGORIES) {
       errors.push(
         `${includedCategories.length} kategori dipilih, maksimal ${MAX_CATEGORIES}. Jangan matikan kategori penting hanya untuk lolos batas.`,
@@ -414,25 +423,41 @@ export function StepPahami({ onNext }: StepPahamiProps) {
         {/* Konfirmasi pemetaan */}
         <Card className="p-5 sm:p-6 lg:col-span-7">
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-semibold">Konfirmasi kategori</h2>
-                <p className="text-sm text-muted-foreground">
-                  Nyalakan warna yang membawa informasi. Matikan latar, teks, dan garis.
-                </p>
-              </div>
+            <div>
+              <h2 className="font-semibold">Pastikan arti warna</h2>
+              <p className="text-sm text-muted-foreground">
+                {semanticAnalysis
+                  ? 'AI sudah mengisi tebakannya. Cek dua langkah di bawah, ubah bila keliru.'
+                  : 'Isi dua langkah di bawah, atau tekan "Analisis dengan AI" agar terisi otomatis.'}
+              </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/60 p-3">
-              <span className="text-sm font-medium">Jenis data</span>
-              <Segmented<DataType>
-                ariaLabel="Jenis data"
-                size="sm"
-                value={draftDataType}
-                options={DATA_TYPE_OPTIONS}
-                onChange={setDraftDataType}
-                className="bg-card"
-              />
+            <section aria-labelledby="pahami-step-1" className="space-y-2 rounded-xl bg-muted/60 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 id="pahami-step-1" className="text-sm font-semibold">
+                  1. Apakah warnanya punya urutan?
+                </h3>
+                <Segmented<DataType>
+                  ariaLabel="Apakah warnanya punya urutan?"
+                  size="sm"
+                  value={draftDataType}
+                  options={DATA_TYPE_OPTIONS}
+                  onChange={setDraftDataType}
+                  className="bg-card"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">{DATA_TYPE_HINTS[draftDataType]}</p>
+            </section>
+
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold">
+                2. Pilih warna yang ada di legenda, lalu beri nama
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Nyalakan &quot;Beri pola&quot; hanya untuk warna yang punya arti. Biarkan mati
+                untuk latar, teks, dan garis.
+                {isOrdinal && ' Isi kolom urutan: 1 = paling rendah.'}
+              </p>
             </div>
 
             <ul className="space-y-2">
@@ -473,7 +498,7 @@ export function StepPahami({ onNext }: StepPahamiProps) {
                         disabled={!cat.included}
                         aria-label={`Urutan tingkat untuk warna ${hex}`}
                         title="Urutan tingkat (1 = paling rendah)"
-                        placeholder="#"
+                        placeholder="Urut"
                         value={cat.order ?? ''}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -484,13 +509,24 @@ export function StepPahami({ onNext }: StepPahamiProps) {
                         className="h-9 w-16 text-center disabled:opacity-30"
                       />
                     )}
-                    <Switch
-                      label={`Beri pola pada warna ${hex}`}
-                      checked={cat.included}
-                      onChange={(checked) =>
-                        updateCategory(cat.colorId, { included: checked })
-                      }
-                    />
+                    <div className="flex shrink-0 flex-col items-center gap-0.5">
+                      <Switch
+                        label={`Beri pola pada warna ${hex}`}
+                        checked={cat.included}
+                        onChange={(checked) =>
+                          updateCategory(cat.colorId, { included: checked })
+                        }
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'text-[0.65rem] font-medium',
+                          cat.included ? 'text-brand-ink' : 'text-muted-foreground',
+                        )}
+                      >
+                        {cat.included ? 'Beri pola' : 'Abaikan'}
+                      </span>
+                    </div>
                   </li>
                 );
               })}
@@ -504,7 +540,6 @@ export function StepPahami({ onNext }: StepPahamiProps) {
                 )}
               >
                 {includedCategories.length}/{MAX_CATEGORIES} kategori dipilih
-                {isOrdinal && ' · isi urutan 1 = terendah'}
               </span>
               <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
                 <input
