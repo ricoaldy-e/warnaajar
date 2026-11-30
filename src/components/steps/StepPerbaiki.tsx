@@ -25,7 +25,6 @@ import { PATTERN_KIND_LABELS } from '@/lib/constants';
 import {
   MAX_SPACING_PX,
   MIN_SPACING_PX,
-  ORDINAL_PATTERN_KIND,
   PATTERN_KINDS,
   repairImage,
   resetPatterns,
@@ -82,7 +81,7 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
   // Re-render selalu berangkat dari sourceImage.image (menghindari penumpukan pola).
   useEffect(() => {
     if (!sourceImage || !colorAnalysis || !confirmedMapping) return;
-    if (patterns.length === 0) return;
+    if (patterns.length === 0 || validation.errors.length > 0) return;
 
     const timer = window.setTimeout(() => {
       const result = repairImage(
@@ -98,12 +97,16 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [colorAnalysis, confirmedMapping, patterns, setRepairResult, sourceImage]);
+  }, [colorAnalysis, confirmedMapping, patterns, setRepairResult, sourceImage, validation.errors.length]);
 
   const handleUpdatePattern = (
     colorId: string,
     patch: Partial<PatternConfig>,
   ) => {
+    if (confirmedMapping?.dataType === 'ordinal' && patch.kind) {
+      setPatterns(patterns.map((p) => ({ ...p, kind: patch.kind! })));
+      return;
+    }
     const next = patterns.map((p) =>
       p.colorId === colorId ? { ...p, ...patch } : p,
     );
@@ -177,8 +180,8 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
             if (!cfg) return null;
             const hex = swatchHexMap.get(cat.colorId) ?? '#000000';
             const applied = appliedSet.has(cat.colorId);
-            const kinds = isOrdinal ? [ORDINAL_PATTERN_KIND] : PATTERN_KINDS;
-            const activeKind = isOrdinal ? ORDINAL_PATTERN_KIND : cfg.kind;
+            const kinds = PATTERN_KINDS;
+            const activeKind = cfg.kind;
             const label = cat.label ?? cat.colorId;
 
             return (
@@ -204,7 +207,7 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
                 <div
                   role="group"
                   aria-label={`Jenis pola untuk ${label}`}
-                  className={cn('grid gap-2', isOrdinal ? 'grid-cols-1' : 'grid-cols-4')}
+                  className="grid grid-cols-4 gap-2"
                 >
                   {kinds.map((kind) => {
                     const active = kind === activeKind;
@@ -214,7 +217,6 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
                         key={kind}
                         type="button"
                         aria-pressed={active}
-                        disabled={isOrdinal}
                         title={
                           other
                             ? `${PATTERN_KIND_LABELS[kind]} — sudah dipakai “${other}”`

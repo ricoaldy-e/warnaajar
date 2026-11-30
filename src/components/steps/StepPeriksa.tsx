@@ -24,7 +24,8 @@ import {
   analyzeColors,
   decodeImageFile,
   extractColorsFromImage,
-  IS_COLOR_ADAPTER_MOCK,
+  MODULE_1_AVAILABLE,
+  MODULE_1_BLOCKER,
   pickColorFromImage,
   simulateCvd,
 } from '@/lib/adapters/colorAnalysisAdapter';
@@ -226,6 +227,7 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
   if (!sourceImage || !previewImage || !colorAnalysis) {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
+        {!MODULE_1_AVAILABLE && <Alert variant="warning"><span>{MODULE_1_BLOCKER}</span></Alert>}
         <StepHeader
           icon={ScanEye}
           title="Unggah visual pembelajaran"
@@ -337,7 +339,7 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
         }
         actions={
           <>
-            {IS_COLOR_ADAPTER_MOCK && <Badge variant="warning">Adapter warna (dev)</Badge>}
+            {!MODULE_1_AVAILABLE && <Badge variant="warning">Pemrosesan belum tersedia</Badge>}
             <label
               htmlFor={FILE_INPUT_ID}
               className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-[0.8rem] font-medium hover:bg-muted has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"

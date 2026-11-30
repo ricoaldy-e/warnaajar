@@ -1,5 +1,8 @@
 # Laporan integrasi Modul 2–3
 
+Pembaruan berikutnya: frontend Nepa telah digabungkan. Status terbaru dan blocker Modul 1
+ada di [laporan Modul 4](Module-4-Integration-Report.md). Isi di bawah mencatat tahap merge Modul 2–3.
+
 Tanggal: 29 November 2026. Branch aktif `feat/ai-analysis-verification`; merge lokal `7a3209f` menggabungkan `origin/feat/modul-3` pada `1a05610`. Tidak ada conflict. Empat commit baru Rico adalah `6a93f51`, `1e0e7a3`, `bce382c`, dan `1a05610`; empat commit sebelumnya sudah berada di history melalui `5bb8ec7`. Versi PRD/CONTRACTS v1.1 pada branch aktif tetap dipertahankan, termasuk `CONTRACTS.md`. Tidak ada dependency atau shared type yang diubah.
 
 ## Perilaku dan batas bukti

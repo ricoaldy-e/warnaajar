@@ -76,5 +76,5 @@ export async function prepareAiImageBlob(
     scale *= 0.75;
   }
 
-  return pngBlob;
+  throw new Error('Salinan gambar masih melebihi batas 1,5 MiB. Perkecil gambar lalu coba lagi.');
 }

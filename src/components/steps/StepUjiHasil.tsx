@@ -117,7 +117,6 @@ export function StepUjiHasil() {
   const [isPreparing, setIsPreparing] = useState(false);
   const [prepareError, setPrepareError] = useState<string | null>(null);
   const [isRunningEvaluate, setIsRunningEvaluate] = useState(false);
-  const [usedMockVerify, setUsedMockVerify] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [exportSuccessName, setExportSuccessName] = useState<string | null>(
@@ -146,12 +145,12 @@ export function StepUjiHasil() {
     setIsPreparing(true);
     setPrepareError(null);
     try {
-      const { data, isMock } = await prepareVerificationWithAi(
+      const { data } = await prepareVerificationWithAi(
         sourceImage.image,
         confirmedMapping,
       );
       if (!isGuardValid(guard)) return;
-      setUsedMockVerify(isMock);
+      setIsPreparing(false);
       setReviewedQuestions(data, guard);
     } catch (err) {
       if (!isGuardValid(guard)) return;
@@ -187,14 +186,13 @@ export function StepUjiHasil() {
     try {
       const beforeSim = simulateCvd(sourceImage.image, mode);
       const afterSim = simulateCvd(repairResult.image, mode);
-      const { data, isMock } = await evaluateVerificationWithAi(
+      const { data } = await evaluateVerificationWithAi(
         beforeSim,
         afterSim,
         mode,
         questions,
       );
       if (!isGuardValid(guard)) return;
-      if (isMock) setUsedMockVerify(true);
       setModeVerificationResult(mode, data, guard);
     } catch (err) {
       if (!isGuardValid(guard)) return;
@@ -217,6 +215,8 @@ export function StepUjiHasil() {
 
     try {
       for (const mode of ALL_SIMULATED_MODES) {
+        const current = useSessionStore.getState();
+        if (current.sourceImage !== sourceImage || current.repairResult !== repairResult || current.reviewedQuestions !== reviewedQuestions) break;
         await runSingleModeEvaluate(mode, reviewedQuestions);
       }
     } finally {
@@ -273,7 +273,6 @@ export function StepUjiHasil() {
         icon={FlaskConical}
         title="Uji & unduh"
         subtitle="Unduh kapan saja. Uji Terbaca bersifat opsional."
-        actions={usedMockVerify && <Badge variant="warning">Mock verifikasi (dev)</Badge>}
       />
 
       {/* Unduh */}
@@ -363,7 +362,7 @@ export function StepUjiHasil() {
           <div>
             <h2 className="text-lg font-semibold">Uji Terbaca</h2>
             <p className="text-sm text-muted-foreground">
-              AI menjawab soal dari gambar sebelum & sesudah di 4 mode.
+              AI menjawab soal dari gambar sebelum & sesudah di 4 mode. Evaluasi ini bersifat heuristik, bukan bukti aksesibilitas klinis.
             </p>
           </div>
         </div>
@@ -539,14 +538,14 @@ export function StepUjiHasil() {
                             <div className="text-center">
                               <p className="text-xs text-muted-foreground">Sebelum</p>
                               <p className="text-xl font-bold text-muted-foreground">
-                                {beforeCorrect}/{totalItems}
+                                {beforeCorrect}/{totalItems} ({totalItems ? Math.round(100 * beforeCorrect / totalItems) : 0}%)
                               </p>
                             </div>
                             <ArrowRight className="size-4 text-muted-foreground" aria-hidden="true" />
                             <div className="text-center">
                               <p className="text-xs text-muted-foreground">Sesudah</p>
                               <p className="text-xl font-bold">
-                                {afterCorrect}/{totalItems}
+                                {afterCorrect}/{totalItems} ({totalItems ? Math.round(100 * afterCorrect / totalItems) : 0}%)
                               </p>
                             </div>
                             <span className="ml-auto text-xs text-muted-foreground">benar</span>

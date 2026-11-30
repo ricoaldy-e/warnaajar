@@ -3,6 +3,8 @@
 Tanggal audit: 28 November 2026, Asia/Jakarta. Owner: Steven.
 
 **Status: MODULE 2 READY FOR INTEGRATION. FULL APPLICATION E2E belum lulus/tersedia.**
+Pembaruan Modul 4: frontend Nepa sudah digabungkan; lihat [laporan frontend](Module-4-Integration-Report.md).
+Modul 1 masih absen pada branch integrasi, sehingga alur aplikasi penuh tetap terblokir.
 **Pembaruan merge Modul 2–3:** guard engine untuk 1–4 kategori, konfigurasi lengkap,
 jenis categorical unik, dan ordinal satu keluarga dengan urutan kerapatan sudah diterapkan.
 Lihat [laporan integrasi](Module-2-3-Integration-Report.md); bagian Phase 6 di bawah merupakan

@@ -61,7 +61,6 @@ export function StepPahami({ onNext }: StepPahamiProps) {
   const [grade, setGrade] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
-  const [usedMockAi, setUsedMockAi] = useState(false);
 
   const [isMultiVisual, setIsMultiVisual] = useState(false);
 
@@ -146,7 +145,7 @@ export function StepPahami({ onNext }: StepPahamiProps) {
     setAnalyzeError(null);
 
     try {
-      const { data, isMock } = await analyzeWithAi(
+      const { data } = await analyzeWithAi(
         sourceImage.image,
         colorAnalysis,
         {
@@ -155,7 +154,7 @@ export function StepPahami({ onNext }: StepPahamiProps) {
         },
       );
       if (!isGuardValid(guard)) return;
-      setUsedMockAi(isMock);
+      setIsAnalyzing(false);
       setSemanticAnalysis(data, guard);
     } catch (err) {
       if (!isGuardValid(guard)) return;
@@ -317,9 +316,6 @@ export function StepPahami({ onNext }: StepPahamiProps) {
         icon={Brain}
         title="Pahami makna warna"
         subtitle="AI membaca legenda, lalu Anda memastikan hasilnya."
-        actions={
-          usedMockAi && <Badge variant="warning">Mock AI (dev)</Badge>
-        }
       />
 
       {/* Kartu AI */}
@@ -335,7 +331,7 @@ export function StepPahami({ onNext }: StepPahamiProps) {
                 <h2 className="text-lg font-semibold">Biarkan AI membaca legenda</h2>
                 <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                   <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
-                  Salinan gambar dikirim ke layanan AI pihak ketiga (CosmosIn), tidak disimpan.
+                  Salinan gambar dikirim ke layanan AI pihak ketiga (CosmosIn). Hindari data pribadi; aplikasi tidak menyimpan gambar secara permanen.
                 </p>
               </div>
             </div>
