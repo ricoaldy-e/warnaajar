@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "questions": [
+    {
+      "question": "Batang manakah yang mewakili kategori Jeruk?",
+      "expectedAnswer": "B"
+    },
+    {
+      "question": "Kategori apa yang diwakili oleh batang C?",
+      "expectedAnswer": "Anggur"
+    },
+    {
+      "question": "Kategori apa yang diwakili oleh batang Apel?",
+      "expectedAnswer": "A"
+    }
+  ]
+}

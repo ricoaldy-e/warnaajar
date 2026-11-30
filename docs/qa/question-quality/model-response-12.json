@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "questions": [
+    {
+      "question": "Wilayah mana yang memiliki tingkat risiko banjir Tinggi?",
+      "expectedAnswer": "Selatan"
+    },
+    {
+      "question": "Bagaimana tingkat risiko banjir wilayah Utara?",
+      "expectedAnswer": "Rendah"
+    },
+    {
+      "question": "Wilayah mana yang memiliki tingkat risiko banjir Sedang?",
+      "expectedAnswer": "Tengah"
+    }
+  ]
+}

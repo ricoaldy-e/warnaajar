@@ -65,6 +65,94 @@ it('request memakai konfigurasi Phase 3 dan schema teks identik dengan response_
   expect(JSON.stringify(body.messages)).not.toContain(key);
 });
 
+it('tugas pada system dan user meminta soal invariant tanpa petunjuk warna atau pola', async () => {
+  await POST(request());
+  const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+  const system = String(body.messages[0].content);
+  const task = String(body.messages[1].content[0].text);
+  for (const instruction of ['Protan, Deutan, Tritan, dan Grayscale',
+    'Jangan menggunakan nama warna asli sebagai petunjuk', 'Jangan menggunakan hex atau RGB',
+    'Jangan menggunakan jenis pola', 'nama kategori yang kebetulan mengandung kata warna',
+    'Berapa jumlah siswa Tuntas pada Matematika?', 'Berapa persentase kategori Pertanian?',
+    'Bagaimana tingkat kepadatan penduduk wilayah Utara?', 'suggestedPattern']) {
+    expect(system).toContain(instruction);
+    expect(task).toContain(instruction);
+  }
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  'Batang berwarna merah pada mata pelajaran IPA mewakili kategori apa?',
+  'Berapa nilai batang hijau?',
+  'Bagian yang biru mewakili kategori apa?',
+  'Wilayah warna merah tua menunjukkan tingkat apa?',
+  'Kategori apa yang ditandai warna kuning?',
+  'Apa arti area #FF0000?',
+  'Berapa nilai bagian rgb(255, 0, 0)?',
+  'Batang berpola diagonal mewakili kategori apa?',
+  'Kategori apa yang diwakili bagian bertitik?',
+  'Wilayah dengan pola silang menunjukkan tingkat apa?',
+  'Berapa nilai batang dengan arsir horizontal?',
+])('petunjuk visual tidak invariant ditolak tanpa retry: %s', async (question) => {
+  fetchMock.mockImplementation(async () => preparationReply({ status: 'ok', questions: [
+    { question, expectedAnswer: 'Sawo' }, wireQuestions[1],
+  ] }));
+  const response = await POST(request());
+  expect(response.status).toBe(502);
+  expect(await response.json()).toMatchObject({ error: { code: 'AI_INVALID_RESPONSE' } });
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  ['Tim Merah', 'Berapa jumlah siswa Tim Merah pada Matematika?'],
+  ['Merah', 'Berapa nilai kategori Merah pada IPA?'],
+  ['Beras Merah', 'Berapa persentase kategori Beras Merah?'],
+  ['Kelompok Berwarna', 'Berapa jumlah kategori Kelompok Berwarna?'],
+  ['Pola Diagonal', 'Berapa nilai kategori Pola Diagonal?'],
+  ['Warna Merah', 'Berapa nilai kategori Warna Merah?'],
+  ['Sawo', 'Berapa nilai Sawo pada label sumbu horizontal Matematika?'],
+])('nama kategori sah tetap diterima: %s', async (label, question) => {
+  const form = prepareForm();
+  form.set('mapping', JSON.stringify({ ...mapping, categories: [
+    { colorId: 'target', label, included: true, order: null },
+  ] }));
+  fetchMock.mockImplementation(async () => preparationReply({ status: 'ok', questions: [
+    { question, expectedAnswer: '16' }, { question: `Berapa nilai kategori ${label} pada Bahasa Indonesia?`, expectedAnswer: '12' },
+  ] }));
+  const response = await POST(request(form));
+  expect(response.status).toBe(200);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('nama kategori Merah tidak membolehkan petunjuk batang berwarna merah', async () => {
+  const form = prepareForm();
+  form.set('mapping', JSON.stringify({ ...mapping, categories: [
+    { colorId: 'red', label: 'Merah', included: true, order: null },
+  ] }));
+  fetchMock.mockImplementation(async () => preparationReply({ status: 'ok', questions: [
+    { question: 'Batang berwarna merah mewakili kategori apa?', expectedAnswer: 'Merah' }, wireQuestions[1],
+  ] }));
+  expect((await POST(request(form))).status).toBe(502);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('soal ordinal menggunakan nama wilayah yang tetap dan satu call prepare', async () => {
+  const form = prepareForm();
+  form.set('mapping', JSON.stringify({ dataType: 'ordinal', categories: [
+    { colorId: 'low', label: 'Rendah', included: true, order: 1 },
+    { colorId: 'high', label: 'Tinggi', included: true, order: 2 },
+  ] }));
+  const questions = [
+    { question: 'Bagaimana tingkat kepadatan penduduk wilayah Utara?', expectedAnswer: 'Rendah' },
+    { question: 'Wilayah mana yang memiliki tingkat kepadatan Tinggi?', expectedAnswer: 'Selatan' },
+  ];
+  fetchMock.mockImplementation(async () => preparationReply({ status: 'ok', questions }));
+  const response = await POST(request(form));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual(questions.map((question, index) => ({ id: `q${index + 1}`, ...question })));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
 it.each([2, 4])('mapping %s included dan excluded dikirim utuh sebagai data', async (count) => {
   const categories = Array.from({ length: count + 2 }, (_, index) => ({
     colorId: `id-${index}`, label: `Kategori ${index}`, included: index < count, order: null,

@@ -1,5 +1,8 @@
 # Integrasi aplikasi WarnaAjar — empat modul
 
+Pembaruan berikutnya: live E2E tiga fixture dan audit pra-deployment telah dijalankan.
+Lihat [laporan final live](Final-Live-E2E-Report.md); status belum live di bawah bersifat historis.
+
 Tanggal: 30 November 2026 (Asia/Jakarta). Branch: `feat/ai-analysis-verification`.
 Scope: integrasi P0 sesuai PRD/CONTRACTS v1.1, tanpa request CosmosIn berbayar, push, atau deploy.
 

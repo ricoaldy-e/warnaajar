@@ -1,0 +1,572 @@
+{
+  "fixture": "ordinal",
+  "sourceRef": "cf413e1",
+  "groundTruth": [
+    {
+      "hex": "#45934F",
+      "label": "Rendah",
+      "code": "A",
+      "value": 10,
+      "order": 1
+    },
+    {
+      "hex": "#CD4949",
+      "label": "Sedang",
+      "code": "B",
+      "value": 10,
+      "order": 2
+    },
+    {
+      "hex": "#4169E1",
+      "label": "Tinggi",
+      "code": "C",
+      "value": 10,
+      "order": 3
+    },
+    {
+      "hex": "#E4C34D",
+      "label": "Sangat tinggi",
+      "code": "D",
+      "value": 10,
+      "order": 4
+    }
+  ],
+  "timings": {
+    "uploadAndExtractionMs": 133,
+    "semanticMs": 6191,
+    "confirmAndRepairMs": 72,
+    "customPatternMs": 145,
+    "prepareMs": 9510,
+    "evaluateFourModesMs": 9652,
+    "downloadMs": 124
+  },
+  "requests": [
+    {
+      "action": "analyze",
+      "mode": null,
+      "httpStatus": 200,
+      "bodyBytes": 22456,
+      "latencyMs": 5718,
+      "response": {
+        "visualType": "bar",
+        "dataType": "ordinal",
+        "categories": [
+          {
+            "colorId": "c5",
+            "label": "Rendah",
+            "included": true,
+            "order": 1,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c3",
+            "label": "Sedang",
+            "included": true,
+            "order": 2,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c2",
+            "label": "Tinggi",
+            "included": true,
+            "order": 3,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c4",
+            "label": "Sangat tinggi",
+            "included": true,
+            "order": 4,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c1",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c6",
+            "label": null,
+            "included": false,
+            "order": null
+          }
+        ],
+        "explanation": "Gambar ini adalah diagram batang dengan empat kategori berlabel pada legenda: Rendah, Sedang, Tinggi, dan Sangat tinggi. Karena keempat label menunjukkan tingkatan yang berjenjang, jenis datanya dinilai ordinal dengan urutan Rendah (1) hingga Sangat tinggi (4); batang A sampai D hanya penanda posisi, bukan tingkatan. Warna hijau (c5) dipetakan ke Rendah, merah (c3) ke Sedang, biru (c2) ke Tinggi, dan kuning (c4) ke Sangat tinggi. Modul 1 mendeteksi potensi konflik antara merah (c3, kategori Sedang) dan hijau (c5, kategori Rendah) pada simulasi deutan; ini berarti kedua batang itu bisa tampak mirip bagi sebagian pembaca. Karena itu disarankan pola bergaris dengan keluarga pola yang konsisten untuk keempat kategori agar tetap dapat dibedakan tanpa bergantung pada warna saja. Perlu diingat bahwa simulasi CVD hanyalah pendekatan dan tidak menjamin keterbacaan bagi setiap orang. Warna putih (c1) dan hitam (c6) dinilai sebagai latar serta teks/judul, bukan pembawa kategori, sehingga tidak disertakan. Hasil ini masih usulan AI: mohon periksa dan konfirmasi label, pilihan included, jenis data, dan urutan sebelum proses perbaikan dijalankan.",
+        "warnings": [
+          "Legenda menampilkan empat kategori berjenjang, tetapi batang diberi label A, B, C, D; pastikan guru mengonfirmasi pasangan batang dan kategori sebelum perbaikan.",
+          "Modul 1 mencatat potensi konflik warna antara c3 (Sedang) dan c5 (Rendah) pada simulasi deutan; mohon tinjau pilihan warna atau pola untuk kedua kategori ini.",
+          "Warna putih (c1) dan hitam (c6) dianggap latar/teks, bukan kategori; mohon konfirmasi jika ada makna lain.",
+          "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; jumlah kategori di sini empat sehingga masih dalam batas, tetapi tetap periksa hasilnya.",
+          "Simulasi CVD adalah pendekatan, bukan jaminan persepsi setiap pembaca; pola hanya membantu pembedaan, bukan menjamin keterbacaan mutlak."
+        ]
+      }
+    },
+    {
+      "action": "prepare",
+      "mode": null,
+      "httpStatus": 200,
+      "bodyBytes": 22793,
+      "latencyMs": 8957,
+      "response": [
+        {
+          "id": "q1",
+          "question": "Batang A mewakili kategori tingkat kepadatan apa?",
+          "expectedAnswer": "Rendah"
+        },
+        {
+          "id": "q2",
+          "question": "Batang mana yang mewakili kategori Tinggi?",
+          "expectedAnswer": "C"
+        },
+        {
+          "id": "q3",
+          "question": "Batang D mewakili kategori tingkat kepadatan apa?",
+          "expectedAnswer": "Sangat tinggi"
+        }
+      ]
+    },
+    {
+      "action": "evaluate",
+      "mode": "protan",
+      "httpStatus": 200,
+      "bodyBytes": 46422,
+      "latencyMs": 1780,
+      "response": {
+        "mode": "protan",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Batang A mewakili kategori tingkat kepadatan apa?",
+              "expectedAnswer": "Rendah"
+            },
+            "before": {
+              "answer": "Rendah",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Rendah",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Batang mana yang mewakili kategori Tinggi?",
+              "expectedAnswer": "C"
+            },
+            "before": {
+              "answer": "C",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "C",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Batang D mewakili kategori tingkat kepadatan apa?",
+              "expectedAnswer": "Sangat tinggi"
+            },
+            "before": {
+              "answer": "Sangat tinggi",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Sangat tinggi",
+              "status": "correct"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    },
+    {
+      "action": "evaluate",
+      "mode": "deutan",
+      "httpStatus": 200,
+      "bodyBytes": 46470,
+      "latencyMs": 4401,
+      "response": {
+        "mode": "deutan",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Batang A mewakili kategori tingkat kepadatan apa?",
+              "expectedAnswer": "Rendah"
+            },
+            "before": {
+              "answer": "Rendah",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Rendah",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Batang mana yang mewakili kategori Tinggi?",
+              "expectedAnswer": "C"
+            },
+            "before": {
+              "answer": "C",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "C",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Batang D mewakili kategori tingkat kepadatan apa?",
+              "expectedAnswer": "Sangat tinggi"
+            },
+            "before": {
+              "answer": "Sangat tinggi",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Sangat tinggi",
+              "status": "correct"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    },
+    {
+      "action": "evaluate",
+      "mode": "tritan",
+      "httpStatus": 200,
+      "bodyBytes": 46413,
+      "latencyMs": 1489,
+      "response": {
+        "mode": "tritan",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Batang A mewakili kategori tingkat kepadatan apa?",
+              "expectedAnswer": "Rendah"
+            },
+            "before": {
+              "answer": "Rendah",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Rendah",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Batang mana yang mewakili kategori Tinggi?",
+              "expectedAnswer": "C"
+            },
+            "before": {
+              "answer": "C",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "C",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Batang D mewakili kategori tingkat kepadatan apa?",
+              "expectedAnswer": "Sangat tinggi"
+            },
+            "before": {
+              "answer": "Sangat tinggi",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Sangat tinggi",
+              "status": "correct"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    },
+    {
+      "action": "evaluate",
+      "mode": "grayscale",
+      "httpStatus": 200,
+      "bodyBytes": 45938,
+      "latencyMs": 1630,
+      "response": {
+        "mode": "grayscale",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Batang A mewakili kategori tingkat kepadatan apa?",
+              "expectedAnswer": "Rendah"
+            },
+            "before": {
+              "answer": "Rendah",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Rendah",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Batang mana yang mewakili kategori Tinggi?",
+              "expectedAnswer": "C"
+            },
+            "before": {
+              "answer": "C",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "C",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Batang D mewakili kategori tingkat kepadatan apa?",
+              "expectedAnswer": "Sangat tinggi"
+            },
+            "before": {
+              "answer": "Sangat tinggi",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Sangat tinggi",
+              "status": "correct"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    }
+  ],
+  "corrections": [],
+  "browserErrors": [],
+  "checks": {
+    "customPatternChangedPixels": true,
+    "maskAndTextAndAlpha": true,
+    "mobileNoOverflow": true,
+    "downloadMatchesNormalPreview": true
+  },
+  "analysis": {
+    "colors": [
+      {
+        "id": "c1",
+        "hex": "#FFFFFF"
+      },
+      {
+        "id": "c2",
+        "hex": "#4169E1"
+      },
+      {
+        "id": "c3",
+        "hex": "#CD4949"
+      },
+      {
+        "id": "c4",
+        "hex": "#E4C34D"
+      },
+      {
+        "id": "c5",
+        "hex": "#45934F"
+      },
+      {
+        "id": "c6",
+        "hex": "#222222"
+      }
+    ],
+    "idSource": "Icul documented deterministic c1..cN extraction order",
+    "threshold": 10
+  },
+  "semantic": {
+    "visualType": "bar",
+    "dataType": "ordinal",
+    "categories": [
+      {
+        "colorId": "c5",
+        "label": "Rendah",
+        "included": true,
+        "order": 1,
+        "suggestedPattern": "diagonal"
+      },
+      {
+        "colorId": "c3",
+        "label": "Sedang",
+        "included": true,
+        "order": 2,
+        "suggestedPattern": "diagonal"
+      },
+      {
+        "colorId": "c2",
+        "label": "Tinggi",
+        "included": true,
+        "order": 3,
+        "suggestedPattern": "diagonal"
+      },
+      {
+        "colorId": "c4",
+        "label": "Sangat tinggi",
+        "included": true,
+        "order": 4,
+        "suggestedPattern": "diagonal"
+      },
+      {
+        "colorId": "c1",
+        "label": null,
+        "included": false,
+        "order": null
+      },
+      {
+        "colorId": "c6",
+        "label": null,
+        "included": false,
+        "order": null
+      }
+    ],
+    "explanation": "Gambar ini adalah diagram batang dengan empat kategori berlabel pada legenda: Rendah, Sedang, Tinggi, dan Sangat tinggi. Karena keempat label menunjukkan tingkatan yang berjenjang, jenis datanya dinilai ordinal dengan urutan Rendah (1) hingga Sangat tinggi (4); batang A sampai D hanya penanda posisi, bukan tingkatan. Warna hijau (c5) dipetakan ke Rendah, merah (c3) ke Sedang, biru (c2) ke Tinggi, dan kuning (c4) ke Sangat tinggi. Modul 1 mendeteksi potensi konflik antara merah (c3, kategori Sedang) dan hijau (c5, kategori Rendah) pada simulasi deutan; ini berarti kedua batang itu bisa tampak mirip bagi sebagian pembaca. Karena itu disarankan pola bergaris dengan keluarga pola yang konsisten untuk keempat kategori agar tetap dapat dibedakan tanpa bergantung pada warna saja. Perlu diingat bahwa simulasi CVD hanyalah pendekatan dan tidak menjamin keterbacaan bagi setiap orang. Warna putih (c1) dan hitam (c6) dinilai sebagai latar serta teks/judul, bukan pembawa kategori, sehingga tidak disertakan. Hasil ini masih usulan AI: mohon periksa dan konfirmasi label, pilihan included, jenis data, dan urutan sebelum proses perbaikan dijalankan.",
+    "warnings": [
+      "Legenda menampilkan empat kategori berjenjang, tetapi batang diberi label A, B, C, D; pastikan guru mengonfirmasi pasangan batang dan kategori sebelum perbaikan.",
+      "Modul 1 mencatat potensi konflik warna antara c3 (Sedang) dan c5 (Rendah) pada simulasi deutan; mohon tinjau pilihan warna atau pola untuk kedua kategori ini.",
+      "Warna putih (c1) dan hitam (c6) dianggap latar/teks, bukan kategori; mohon konfirmasi jika ada makna lain.",
+      "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; jumlah kategori di sini empat sehingga masih dalam batas, tetapi tetap periksa hasilnya.",
+      "Simulasi CVD adalah pendekatan, bukan jaminan persepsi setiap pembaca; pola hanya membantu pembedaan, bukan menjamin keterbacaan mutlak."
+    ]
+  },
+  "mapping": {
+    "dataType": "ordinal",
+    "categories": [
+      {
+        "colorId": "c1",
+        "included": false,
+        "label": null,
+        "order": null
+      },
+      {
+        "colorId": "c2",
+        "included": true,
+        "label": "Tinggi",
+        "order": 3
+      },
+      {
+        "colorId": "c3",
+        "included": true,
+        "label": "Sedang",
+        "order": 2
+      },
+      {
+        "colorId": "c4",
+        "included": true,
+        "label": "Sangat tinggi",
+        "order": 4
+      },
+      {
+        "colorId": "c5",
+        "included": true,
+        "label": "Rendah",
+        "order": 1
+      },
+      {
+        "colorId": "c6",
+        "included": false,
+        "label": null,
+        "order": null
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Batang A mewakili kategori tingkat kepadatan apa?",
+      "expectedAnswer": "Rendah"
+    },
+    {
+      "id": "q2",
+      "question": "Batang mana yang mewakili kategori Tinggi?",
+      "expectedAnswer": "C"
+    },
+    {
+      "id": "q3",
+      "question": "Batang D mewakili kategori tingkat kepadatan apa?",
+      "expectedAnswer": "Sangat tinggi"
+    }
+  ],
+  "reviewedQuestions": [
+    {
+      "id": "q1",
+      "question": "Batang A mewakili kategori tingkat kepadatan apa?",
+      "expectedAnswer": "Rendah"
+    },
+    {
+      "id": "q2",
+      "question": "Batang mana yang mewakili kategori Tinggi?",
+      "expectedAnswer": "C"
+    },
+    {
+      "id": "q3",
+      "question": "Batang D mewakili kategori tingkat kepadatan apa?",
+      "expectedAnswer": "Sangat tinggi"
+    }
+  ],
+  "results": [
+    {
+      "mode": "protan",
+      "status": 200,
+      "total": 3,
+      "beforeCorrect": 3,
+      "afterCorrect": 3
+    },
+    {
+      "mode": "deutan",
+      "status": 200,
+      "total": 3,
+      "beforeCorrect": 3,
+      "afterCorrect": 3
+    },
+    {
+      "mode": "tritan",
+      "status": 200,
+      "total": 3,
+      "beforeCorrect": 3,
+      "afterCorrect": 3
+    },
+    {
+      "mode": "grayscale",
+      "status": 200,
+      "total": 3,
+      "beforeCorrect": 3,
+      "afterCorrect": 3
+    }
+  ],
+  "status": "complete"
+}

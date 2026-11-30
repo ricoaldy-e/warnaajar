@@ -1,0 +1,101 @@
+{
+  "fixture": "four",
+  "sourceRef": "cf413e1",
+  "groundTruth": [
+    {
+      "hex": "#45934F",
+      "label": "Apel",
+      "code": "A",
+      "value": 10,
+      "order": null
+    },
+    {
+      "hex": "#CD4949",
+      "label": "Jeruk",
+      "code": "B",
+      "value": 10,
+      "order": null
+    },
+    {
+      "hex": "#4169E1",
+      "label": "Anggur",
+      "code": "C",
+      "value": 10,
+      "order": null
+    },
+    {
+      "hex": "#E4C34D",
+      "label": "Pisang",
+      "code": "D",
+      "value": 10,
+      "order": null
+    }
+  ],
+  "timings": {
+    "uploadAndExtractionMs": 110
+  },
+  "requests": [
+    {
+      "action": "analyze",
+      "mode": null,
+      "httpStatus": 502,
+      "bodyBytes": 19947,
+      "latencyMs": 4839,
+      "response": {
+        "error": {
+          "code": "AI_INVALID_RESPONSE",
+          "message": "Hasil layanan AI tidak valid. Silakan coba lagi."
+        }
+      }
+    }
+  ],
+  "corrections": [],
+  "browserErrors": [
+    {
+      "type": "console",
+      "message": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    }
+  ],
+  "checks": {},
+  "analysis": {
+    "colors": [
+      {
+        "id": "c1",
+        "hex": "#FFFFFF"
+      },
+      {
+        "id": "c2",
+        "hex": "#4169E1"
+      },
+      {
+        "id": "c3",
+        "hex": "#CD4949"
+      },
+      {
+        "id": "c4",
+        "hex": "#E4C34D"
+      },
+      {
+        "id": "c5",
+        "hex": "#45934F"
+      },
+      {
+        "id": "c6",
+        "hex": "#222222"
+      }
+    ],
+    "idSource": "Icul documented deterministic c1..cN extraction order",
+    "threshold": 10
+  },
+  "semantic": {
+    "error": {
+      "code": "AI_INVALID_RESPONSE",
+      "message": "Hasil layanan AI tidak valid. Silakan coba lagi."
+    }
+  },
+  "status": "stopped",
+  "failure": {
+    "type": "Error",
+    "message": "expect(locator).toBeVisible() failed\n\nLocator: getByText('Hasil AI', { exact: true })\nExpected: visible\nTimeout: 60000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Hasil AI', { exact: true }) with timeout 60000ms\n  - waiting for getByText('Hasil AI', { exact: true })\n"
+  }
+}

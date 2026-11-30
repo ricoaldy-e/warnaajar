@@ -1,0 +1,558 @@
+{
+  "fixture": "demo",
+  "sourcePath": "01-grafik-dua-kategori.png",
+  "sourceSha256": "8229bd7fa41c2ebcd8a71359fa8c588a0640bd31d89dcc28c027a88c57d852d8",
+  "groundTruth": {
+    "Matematika": {
+      "Belum tuntas": 12,
+      "Tuntas": 24
+    },
+    "IPA": {
+      "Belum tuntas": 16,
+      "Tuntas": 20
+    },
+    "Bahasa Indonesia": {
+      "Belum tuntas": 10,
+      "Tuntas": 26
+    }
+  },
+  "requests": [
+    {
+      "status": 502,
+      "latencyMs": 82,
+      "value": {
+        "error": {
+          "code": "AI_PROVIDER_ERROR",
+          "message": "Layanan AI belum dapat memproses permintaan."
+        }
+      }
+    },
+    {
+      "status": 200,
+      "latencyMs": 4694,
+      "value": [
+        {
+          "id": "q1",
+          "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+          "expectedAnswer": "24"
+        },
+        {
+          "id": "q2",
+          "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+          "expectedAnswer": "Belum tuntas"
+        },
+        {
+          "id": "q3",
+          "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+          "expectedAnswer": "16"
+        }
+      ]
+    },
+    {
+      "status": 200,
+      "latencyMs": 4631,
+      "value": {
+        "mode": "protan",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+              "expectedAnswer": "24"
+            },
+            "before": {
+              "answer": "24",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "24",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+              "expectedAnswer": "Belum tuntas"
+            },
+            "before": {
+              "answer": "Belum tuntas",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Belum tuntas",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+              "expectedAnswer": "16"
+            },
+            "before": {
+              "answer": "20",
+              "status": "incorrect"
+            },
+            "after": {
+              "answer": "20",
+              "status": "incorrect"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "latencyMs": 2613,
+      "value": {
+        "mode": "deutan",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+              "expectedAnswer": "24"
+            },
+            "before": {
+              "answer": "24",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "24",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+              "expectedAnswer": "Belum tuntas"
+            },
+            "before": {
+              "answer": "Belum tuntas",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Belum tuntas",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+              "expectedAnswer": "16"
+            },
+            "before": {
+              "answer": "20",
+              "status": "incorrect"
+            },
+            "after": {
+              "answer": "20",
+              "status": "incorrect"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "latencyMs": 1956,
+      "value": {
+        "mode": "tritan",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+              "expectedAnswer": "24"
+            },
+            "before": {
+              "answer": "24",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "24",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+              "expectedAnswer": "Belum tuntas"
+            },
+            "before": {
+              "answer": "Belum tuntas",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Belum tuntas",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+              "expectedAnswer": "16"
+            },
+            "before": {
+              "answer": "16",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "20",
+              "status": "incorrect"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "latencyMs": 1956,
+      "value": {
+        "mode": "grayscale",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+              "expectedAnswer": "24"
+            },
+            "before": {
+              "answer": "24",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "24",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+              "expectedAnswer": "Belum tuntas"
+            },
+            "before": {
+              "answer": "Belum tuntas",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Belum tuntas",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+              "expectedAnswer": "16"
+            },
+            "before": {
+              "answer": "20",
+              "status": "incorrect"
+            },
+            "after": {
+              "answer": "16",
+              "status": "correct"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    }
+  ],
+  "browserErrors": [
+    {
+      "type": "console",
+      "message": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    }
+  ],
+  "review": {
+    "action": "approve",
+    "questions": [],
+    "reason": "Ketiga soal menghubungkan kategori dengan angka pada gambar sumber. Kunci 24, Belum tuntas, dan 16 cocok; tidak ada referensi warna/pola. Set dipakai sama untuk keempat mode."
+  },
+  "targets": [
+    {
+      "label": "Belum tuntas",
+      "hex": "#D64545"
+    },
+    {
+      "label": "Tuntas",
+      "hex": "#20815A"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+      "expectedAnswer": "24"
+    },
+    {
+      "id": "q2",
+      "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+      "expectedAnswer": "Belum tuntas"
+    },
+    {
+      "id": "q3",
+      "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+      "expectedAnswer": "16"
+    }
+  ],
+  "reviewedQuestions": [
+    {
+      "id": "q1",
+      "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+      "expectedAnswer": "24"
+    },
+    {
+      "id": "q2",
+      "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+      "expectedAnswer": "Belum tuntas"
+    },
+    {
+      "id": "q3",
+      "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+      "expectedAnswer": "16"
+    }
+  ],
+  "evaluation": [
+    {
+      "mode": "protan",
+      "items": [
+        {
+          "question": {
+            "id": "q1",
+            "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+            "expectedAnswer": "24"
+          },
+          "before": {
+            "answer": "24",
+            "status": "correct"
+          },
+          "after": {
+            "answer": "24",
+            "status": "correct"
+          }
+        },
+        {
+          "question": {
+            "id": "q2",
+            "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+            "expectedAnswer": "Belum tuntas"
+          },
+          "before": {
+            "answer": "Belum tuntas",
+            "status": "correct"
+          },
+          "after": {
+            "answer": "Belum tuntas",
+            "status": "correct"
+          }
+        },
+        {
+          "question": {
+            "id": "q3",
+            "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+            "expectedAnswer": "16"
+          },
+          "before": {
+            "answer": "20",
+            "status": "incorrect"
+          },
+          "after": {
+            "answer": "20",
+            "status": "incorrect"
+          }
+        }
+      ],
+      "warnings": [
+        "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+        "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+      ]
+    },
+    {
+      "mode": "deutan",
+      "items": [
+        {
+          "question": {
+            "id": "q1",
+            "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+            "expectedAnswer": "24"
+          },
+          "before": {
+            "answer": "24",
+            "status": "correct"
+          },
+          "after": {
+            "answer": "24",
+            "status": "correct"
+          }
+        },
+        {
+          "question": {
+            "id": "q2",
+            "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+            "expectedAnswer": "Belum tuntas"
+          },
+          "before": {
+            "answer": "Belum tuntas",
+            "status": "correct"
+          },
+          "after": {
+            "answer": "Belum tuntas",
+            "status": "correct"
+          }
+        },
+        {
+          "question": {
+            "id": "q3",
+            "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+            "expectedAnswer": "16"
+          },
+          "before": {
+            "answer": "20",
+            "status": "incorrect"
+          },
+          "after": {
+            "answer": "20",
+            "status": "incorrect"
+          }
+        }
+      ],
+      "warnings": [
+        "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+        "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+      ]
+    },
+    {
+      "mode": "tritan",
+      "items": [
+        {
+          "question": {
+            "id": "q1",
+            "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+            "expectedAnswer": "24"
+          },
+          "before": {
+            "answer": "24",
+            "status": "correct"
+          },
+          "after": {
+            "answer": "24",
+            "status": "correct"
+          }
+        },
+        {
+          "question": {
+            "id": "q2",
+            "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+            "expectedAnswer": "Belum tuntas"
+          },
+          "before": {
+            "answer": "Belum tuntas",
+            "status": "correct"
+          },
+          "after": {
+            "answer": "Belum tuntas",
+            "status": "correct"
+          }
+        },
+        {
+          "question": {
+            "id": "q3",
+            "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+            "expectedAnswer": "16"
+          },
+          "before": {
+            "answer": "16",
+            "status": "correct"
+          },
+          "after": {
+            "answer": "20",
+            "status": "incorrect"
+          }
+        }
+      ],
+      "warnings": [
+        "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+        "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+      ]
+    },
+    {
+      "mode": "grayscale",
+      "items": [
+        {
+          "question": {
+            "id": "q1",
+            "question": "Berapa jumlah siswa Tuntas pada Matematika?",
+            "expectedAnswer": "24"
+          },
+          "before": {
+            "answer": "24",
+            "status": "correct"
+          },
+          "after": {
+            "answer": "24",
+            "status": "correct"
+          }
+        },
+        {
+          "question": {
+            "id": "q2",
+            "question": "Pada Bahasa Indonesia, kategori apa yang memiliki 10 siswa?",
+            "expectedAnswer": "Belum tuntas"
+          },
+          "before": {
+            "answer": "Belum tuntas",
+            "status": "correct"
+          },
+          "after": {
+            "answer": "Belum tuntas",
+            "status": "correct"
+          }
+        },
+        {
+          "question": {
+            "id": "q3",
+            "question": "Berapa jumlah siswa Belum tuntas pada IPA?",
+            "expectedAnswer": "16"
+          },
+          "before": {
+            "answer": "20",
+            "status": "incorrect"
+          },
+          "after": {
+            "answer": "16",
+            "status": "correct"
+          }
+        }
+      ],
+      "warnings": [
+        "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+        "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+      ]
+    }
+  ],
+  "status": "complete"
+}

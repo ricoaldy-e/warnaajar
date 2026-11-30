@@ -459,3 +459,13 @@ perilaku atau timeout. Uji AI bukan uji manusia CVD, diagnosis atau jaminan akse
 **Blocker internal Module 2: tidak ditemukan pada scope dan bukti yang diuji.** Blocker aplikasi
 adalah integrasi Icul/Nepa dan E2E aplikasi yang belum tersedia. Handoff Phase 6 di atas mencatat
 kondisi saat audit tersebut; lihat laporan integrasi terbaru untuk perubahan setelahnya.
+
+## 13. Perbaikan kualitas soal — 30 November 2026
+
+Prepare kini meminta soal dengan referensi kategori/data yang invariant terhadap empat mode
+simulasi dan repair, dengan guard frasa warna/pola eksplisit serta pengecualian nama kategori.
+Satu call per prepare, wire/HTTP, evaluate, dan scoring tetap. Hasil live tiga fixture, jawaban
+aktual demo empat mode, usage 12/16 percobaan (11 respons, 23.046 token), serta 647 unit test
+dan 11 E2E PASS tersedia di [laporan kualitas soal](./Question-Generation-Quality-Report.md).
+Hasil demo: Protan 2/3→2/3, Deutan 2/3→2/3, Tritan 3/3→2/3, Grayscale 2/3→3/3.
+Validitas soal meningkat pada sampel ini; kenaikan skor tidak dijamin.

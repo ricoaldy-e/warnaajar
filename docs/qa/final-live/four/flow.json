@@ -1,0 +1,579 @@
+{
+  "fixture": "four",
+  "sourceRef": "cf413e1",
+  "groundTruth": [
+    {
+      "hex": "#45934F",
+      "label": "Apel",
+      "code": "A",
+      "value": 10,
+      "order": null
+    },
+    {
+      "hex": "#CD4949",
+      "label": "Jeruk",
+      "code": "B",
+      "value": 10,
+      "order": null
+    },
+    {
+      "hex": "#4169E1",
+      "label": "Anggur",
+      "code": "C",
+      "value": 10,
+      "order": null
+    },
+    {
+      "hex": "#E4C34D",
+      "label": "Pisang",
+      "code": "D",
+      "value": 10,
+      "order": null
+    }
+  ],
+  "timings": {
+    "uploadAndExtractionMs": 126,
+    "semanticMs": 8159,
+    "confirmAndRepairMs": 76,
+    "customPatternMs": 139,
+    "prepareMs": 8499,
+    "evaluateFourModesMs": 19290,
+    "downloadMs": 105
+  },
+  "requests": [
+    {
+      "action": "analyze",
+      "mode": null,
+      "httpStatus": 200,
+      "bodyBytes": 19947,
+      "latencyMs": 7649,
+      "response": {
+        "visualType": "bar",
+        "dataType": "categorical",
+        "categories": [
+          {
+            "colorId": "c5",
+            "label": "Apel",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c3",
+            "label": "Jeruk",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "dots"
+          },
+          {
+            "colorId": "c2",
+            "label": "Anggur",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "horizontal"
+          },
+          {
+            "colorId": "c4",
+            "label": "Pisang",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "crosshatch"
+          },
+          {
+            "colorId": "c1",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c6",
+            "label": null,
+            "included": false,
+            "order": null
+          }
+        ],
+        "explanation": "Gambar ini adalah diagram batang dengan empat batang berwarna dan legenda di bawahnya. Legenda menunjukkan Apel (batang hijau, warna c5), Jeruk (batang merah, warna c3), Anggur (batang biru, warna c2), dan Pisang (batang kuning, warna c4). Kategori buah seperti ini tidak memiliki tingkatan, sehingga jenis datanya kategorikal dan semua urutan dibiarkan kosong. Warna putih (c1) adalah latar dan hitam (c6) adalah teks, garis sumbu, serta label, jadi keduanya tidak dihitung sebagai kategori informasi. Modul 1 mencatat potensi konflik warna antara c3 (Jeruk) dan c5 (Apel) pada simulasi deutan, sehingga kedua batang ini bisa tampak mirip bagi sebagian pembaca. Karena itu, pola pembeda seperti diagonal, titik, horizontal, dan silang disarankan agar setiap batang tetap bisa dibedakan. Simulasi CVD hanya pendekatan dan tidak menjamin keterbacaan bagi semua orang. Hasil ini masih usulan AI; guru perlu memeriksa dan mengonfirmasi label, kategori yang disertakan, jenis data, serta urutan sebelum perbaikan dijalankan.",
+        "warnings": [
+          "Ada potensi konflik warna antara c3 (Jeruk) dan c5 (Apel) pada simulasi deutan; mohon tinjau pilihan warna atau pola pembeda.",
+          "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; gambar ini memiliki tepat empat kategori informasi.",
+          "Label legenda disalin apa adanya; pastikan kembali ejaan dan pemetaannya sesuai maksud gambar.",
+          "Semua batang bernilai 10; nilai numerik tidak membuat kategori buah menjadi berurutan.",
+          "Simulasi CVD adalah pendekatan, bukan jaminan keterbacaan untuk setiap pembaca."
+        ]
+      }
+    },
+    {
+      "action": "prepare",
+      "mode": null,
+      "httpStatus": 200,
+      "bodyBytes": 20290,
+      "latencyMs": 8434,
+      "response": [
+        {
+          "id": "q1",
+          "question": "Batang manakah yang mewakili kategori Jeruk?",
+          "expectedAnswer": "B"
+        },
+        {
+          "id": "q2",
+          "question": "Kategori apa yang diwakili oleh batang C?",
+          "expectedAnswer": "Anggur"
+        },
+        {
+          "id": "q3",
+          "question": "Kategori apa yang diwakili oleh batang Apel?",
+          "expectedAnswer": "A"
+        }
+      ]
+    },
+    {
+      "action": "evaluate",
+      "mode": "protan",
+      "httpStatus": 200,
+      "bodyBytes": 53069,
+      "latencyMs": 5754,
+      "response": {
+        "mode": "protan",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Batang manakah yang mewakili kategori Jeruk?",
+              "expectedAnswer": "B"
+            },
+            "before": {
+              "answer": "B",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "B",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Kategori apa yang diwakili oleh batang C?",
+              "expectedAnswer": "Anggur"
+            },
+            "before": {
+              "answer": "Anggur",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Anggur",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Batang manakah yang mewakili kategori Apel?",
+              "expectedAnswer": "A"
+            },
+            "before": {
+              "answer": "A",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "A",
+              "status": "correct"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    },
+    {
+      "action": "evaluate",
+      "mode": "deutan",
+      "httpStatus": 200,
+      "bodyBytes": 53099,
+      "latencyMs": 3803,
+      "response": {
+        "mode": "deutan",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Batang manakah yang mewakili kategori Jeruk?",
+              "expectedAnswer": "B"
+            },
+            "before": {
+              "answer": "B",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "B",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Kategori apa yang diwakili oleh batang C?",
+              "expectedAnswer": "Anggur"
+            },
+            "before": {
+              "answer": "Anggur",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Anggur",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Batang manakah yang mewakili kategori Apel?",
+              "expectedAnswer": "A"
+            },
+            "before": {
+              "answer": "A",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "A",
+              "status": "correct"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    },
+    {
+      "action": "evaluate",
+      "mode": "tritan",
+      "httpStatus": 200,
+      "bodyBytes": 53047,
+      "latencyMs": 4493,
+      "response": {
+        "mode": "tritan",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Batang manakah yang mewakili kategori Jeruk?",
+              "expectedAnswer": "B"
+            },
+            "before": {
+              "answer": "B",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "B",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Kategori apa yang diwakili oleh batang C?",
+              "expectedAnswer": "Anggur"
+            },
+            "before": {
+              "answer": "Anggur",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Anggur",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Batang manakah yang mewakili kategori Apel?",
+              "expectedAnswer": "A"
+            },
+            "before": {
+              "answer": "A",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "A",
+              "status": "correct"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    },
+    {
+      "action": "evaluate",
+      "mode": "grayscale",
+      "httpStatus": 200,
+      "bodyBytes": 52495,
+      "latencyMs": 4558,
+      "response": {
+        "mode": "grayscale",
+        "items": [
+          {
+            "question": {
+              "id": "q1",
+              "question": "Batang manakah yang mewakili kategori Jeruk?",
+              "expectedAnswer": "B"
+            },
+            "before": {
+              "answer": "B",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "B",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q2",
+              "question": "Kategori apa yang diwakili oleh batang C?",
+              "expectedAnswer": "Anggur"
+            },
+            "before": {
+              "answer": "Anggur",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "Anggur",
+              "status": "correct"
+            }
+          },
+          {
+            "question": {
+              "id": "q3",
+              "question": "Batang manakah yang mewakili kategori Apel?",
+              "expectedAnswer": "A"
+            },
+            "before": {
+              "answer": "A",
+              "status": "correct"
+            },
+            "after": {
+              "answer": "A",
+              "status": "correct"
+            }
+          }
+        ],
+        "warnings": [
+          "Uji Terbaca merupakan heuristik AI, bukan persepsi aktual siswa dengan CVD.",
+          "Scoring memakai pencocokan persis setelah normalisasi; sinonim atau format berbeda dapat dinilai incorrect."
+        ]
+      }
+    }
+  ],
+  "corrections": [
+    {
+      "kind": "question",
+      "number": 3,
+      "question": "Batang manakah yang mewakili kategori Apel?",
+      "expectedAnswer": "A"
+    }
+  ],
+  "browserErrors": [],
+  "checks": {
+    "customPatternChangedPixels": true,
+    "maskAndTextAndAlpha": true,
+    "mobileNoOverflow": true,
+    "downloadMatchesNormalPreview": true
+  },
+  "analysis": {
+    "colors": [
+      {
+        "id": "c1",
+        "hex": "#FFFFFF"
+      },
+      {
+        "id": "c2",
+        "hex": "#4169E1"
+      },
+      {
+        "id": "c3",
+        "hex": "#CD4949"
+      },
+      {
+        "id": "c4",
+        "hex": "#E4C34D"
+      },
+      {
+        "id": "c5",
+        "hex": "#45934F"
+      },
+      {
+        "id": "c6",
+        "hex": "#222222"
+      }
+    ],
+    "idSource": "Icul documented deterministic c1..cN extraction order",
+    "threshold": 10
+  },
+  "semantic": {
+    "visualType": "bar",
+    "dataType": "categorical",
+    "categories": [
+      {
+        "colorId": "c5",
+        "label": "Apel",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "diagonal"
+      },
+      {
+        "colorId": "c3",
+        "label": "Jeruk",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "dots"
+      },
+      {
+        "colorId": "c2",
+        "label": "Anggur",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "horizontal"
+      },
+      {
+        "colorId": "c4",
+        "label": "Pisang",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "crosshatch"
+      },
+      {
+        "colorId": "c1",
+        "label": null,
+        "included": false,
+        "order": null
+      },
+      {
+        "colorId": "c6",
+        "label": null,
+        "included": false,
+        "order": null
+      }
+    ],
+    "explanation": "Gambar ini adalah diagram batang dengan empat batang berwarna dan legenda di bawahnya. Legenda menunjukkan Apel (batang hijau, warna c5), Jeruk (batang merah, warna c3), Anggur (batang biru, warna c2), dan Pisang (batang kuning, warna c4). Kategori buah seperti ini tidak memiliki tingkatan, sehingga jenis datanya kategorikal dan semua urutan dibiarkan kosong. Warna putih (c1) adalah latar dan hitam (c6) adalah teks, garis sumbu, serta label, jadi keduanya tidak dihitung sebagai kategori informasi. Modul 1 mencatat potensi konflik warna antara c3 (Jeruk) dan c5 (Apel) pada simulasi deutan, sehingga kedua batang ini bisa tampak mirip bagi sebagian pembaca. Karena itu, pola pembeda seperti diagonal, titik, horizontal, dan silang disarankan agar setiap batang tetap bisa dibedakan. Simulasi CVD hanya pendekatan dan tidak menjamin keterbacaan bagi semua orang. Hasil ini masih usulan AI; guru perlu memeriksa dan mengonfirmasi label, kategori yang disertakan, jenis data, serta urutan sebelum perbaikan dijalankan.",
+    "warnings": [
+      "Ada potensi konflik warna antara c3 (Jeruk) dan c5 (Apel) pada simulasi deutan; mohon tinjau pilihan warna atau pola pembeda.",
+      "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; gambar ini memiliki tepat empat kategori informasi.",
+      "Label legenda disalin apa adanya; pastikan kembali ejaan dan pemetaannya sesuai maksud gambar.",
+      "Semua batang bernilai 10; nilai numerik tidak membuat kategori buah menjadi berurutan.",
+      "Simulasi CVD adalah pendekatan, bukan jaminan keterbacaan untuk setiap pembaca."
+    ]
+  },
+  "mapping": {
+    "dataType": "categorical",
+    "categories": [
+      {
+        "colorId": "c1",
+        "included": false,
+        "label": null,
+        "order": null
+      },
+      {
+        "colorId": "c2",
+        "included": true,
+        "label": "Anggur",
+        "order": null
+      },
+      {
+        "colorId": "c3",
+        "included": true,
+        "label": "Jeruk",
+        "order": null
+      },
+      {
+        "colorId": "c4",
+        "included": true,
+        "label": "Pisang",
+        "order": null
+      },
+      {
+        "colorId": "c5",
+        "included": true,
+        "label": "Apel",
+        "order": null
+      },
+      {
+        "colorId": "c6",
+        "included": false,
+        "label": null,
+        "order": null
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Batang manakah yang mewakili kategori Jeruk?",
+      "expectedAnswer": "B"
+    },
+    {
+      "id": "q2",
+      "question": "Kategori apa yang diwakili oleh batang C?",
+      "expectedAnswer": "Anggur"
+    },
+    {
+      "id": "q3",
+      "question": "Kategori apa yang diwakili oleh batang Apel?",
+      "expectedAnswer": "A"
+    }
+  ],
+  "reviewedQuestions": [
+    {
+      "id": "q1",
+      "question": "Batang manakah yang mewakili kategori Jeruk?",
+      "expectedAnswer": "B"
+    },
+    {
+      "id": "q2",
+      "question": "Kategori apa yang diwakili oleh batang C?",
+      "expectedAnswer": "Anggur"
+    },
+    {
+      "id": "q3",
+      "question": "Batang manakah yang mewakili kategori Apel?",
+      "expectedAnswer": "A"
+    }
+  ],
+  "results": [
+    {
+      "mode": "protan",
+      "status": 200,
+      "total": 3,
+      "beforeCorrect": 3,
+      "afterCorrect": 3
+    },
+    {
+      "mode": "deutan",
+      "status": 200,
+      "total": 3,
+      "beforeCorrect": 3,
+      "afterCorrect": 3
+    },
+    {
+      "mode": "tritan",
+      "status": 200,
+      "total": 3,
+      "beforeCorrect": 3,
+      "afterCorrect": 3
+    },
+    {
+      "mode": "grayscale",
+      "status": 200,
+      "total": 3,
+      "beforeCorrect": 3,
+      "afterCorrect": 3
+    }
+  ],
+  "status": "complete"
+}

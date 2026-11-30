@@ -6,6 +6,7 @@ visual pembelajaran (diagram, peta tematik, tabel berwarna). Alur: **Periksa →
 
 > Keempat modul telah digabungkan pada branch integrasi. Hasil pengujian dan batas dukungan
 > dicatat dalam [laporan integrasi aplikasi](docs/Full-Application-Integration-Report.md).
+> Live E2E tiga fixture dan keputusan kesiapan hosting: [laporan final QA](docs/Final-Live-E2E-Report.md).
 
 ## Modul dan ownership
 

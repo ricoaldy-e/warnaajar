@@ -1,0 +1,92 @@
+{
+  "fixture": "map",
+  "sourcePath": "scripts/fixtures/prepare-ordinal-map.png",
+  "sourceSha256": "3105953c533c2a080011cece483d533f72438748e0fade8915cf013360a5cee0",
+  "groundTruth": {
+    "Utara": "Rendah",
+    "Tengah": "Sedang",
+    "Selatan": "Tinggi",
+    "meaning": "Risiko banjir"
+  },
+  "requests": [
+    {
+      "status": 200,
+      "latencyMs": 1998,
+      "value": [
+        {
+          "id": "q1",
+          "question": "Wilayah mana yang memiliki tingkat risiko banjir Tinggi?",
+          "expectedAnswer": "Selatan"
+        },
+        {
+          "id": "q2",
+          "question": "Bagaimana tingkat risiko banjir wilayah Utara?",
+          "expectedAnswer": "Rendah"
+        },
+        {
+          "id": "q3",
+          "question": "Wilayah mana yang memiliki tingkat risiko banjir Sedang?",
+          "expectedAnswer": "Tengah"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "review": {
+    "action": "approve",
+    "questions": [],
+    "reason": "Sumber menyatakan risiko banjir: Selatan Tinggi, Utara Rendah, dan Tengah Sedang. Ketiga soal dan kunci cocok; rujukan wilayah/kategori tetap dan tidak memakai warna atau pola."
+  },
+  "targets": [
+    {
+      "label": "Rendah",
+      "order": 1,
+      "hex": "#20815A"
+    },
+    {
+      "label": "Sedang",
+      "order": 2,
+      "hex": "#E5BA30"
+    },
+    {
+      "label": "Tinggi",
+      "order": 3,
+      "hex": "#D64545"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Wilayah mana yang memiliki tingkat risiko banjir Tinggi?",
+      "expectedAnswer": "Selatan"
+    },
+    {
+      "id": "q2",
+      "question": "Bagaimana tingkat risiko banjir wilayah Utara?",
+      "expectedAnswer": "Rendah"
+    },
+    {
+      "id": "q3",
+      "question": "Wilayah mana yang memiliki tingkat risiko banjir Sedang?",
+      "expectedAnswer": "Tengah"
+    }
+  ],
+  "reviewedQuestions": [
+    {
+      "id": "q1",
+      "question": "Wilayah mana yang memiliki tingkat risiko banjir Tinggi?",
+      "expectedAnswer": "Selatan"
+    },
+    {
+      "id": "q2",
+      "question": "Bagaimana tingkat risiko banjir wilayah Utara?",
+      "expectedAnswer": "Rendah"
+    },
+    {
+      "id": "q3",
+      "question": "Wilayah mana yang memiliki tingkat risiko banjir Sedang?",
+      "expectedAnswer": "Tengah"
+    }
+  ],
+  "status": "complete"
+}

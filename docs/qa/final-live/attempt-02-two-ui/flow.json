@@ -1,0 +1,158 @@
+{
+  "fixture": "two",
+  "sourceRef": "cf413e1",
+  "groundTruth": [
+    {
+      "hex": "#45934F",
+      "label": "Apel",
+      "code": "A",
+      "value": 10,
+      "order": null
+    },
+    {
+      "hex": "#CD4949",
+      "label": "Jeruk",
+      "code": "B",
+      "value": 10,
+      "order": null
+    }
+  ],
+  "timings": {
+    "uploadAndExtractionMs": 117,
+    "semanticMs": 7206
+  },
+  "requests": [
+    {
+      "action": "analyze",
+      "mode": null,
+      "httpStatus": 200,
+      "bodyBytes": 17970,
+      "latencyMs": 6889,
+      "response": {
+        "visualType": "bar",
+        "dataType": "categorical",
+        "categories": [
+          {
+            "colorId": "c3",
+            "label": "Apel",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c2",
+            "label": "Jeruk",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "dots"
+          },
+          {
+            "colorId": "c1",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c4",
+            "label": null,
+            "included": false,
+            "order": null
+          }
+        ],
+        "explanation": "Gambar merupakan diagram batang dengan dua batang berlabel nilai 10. Legenda di bawah grafik menunjukkan bahwa batang hijau (c3) mewakili kategori Apel dan batang merah (c2) mewakili kategori Jeruk, sehingga jenis datanya kategorikal (tanpa urutan intrinsik). Warna putih (c1) adalah latar dan warna gelap (c4) adalah teks serta garis sumbu, jadi keduanya bukan pembawa informasi kategori. Modul 1 mencatat potensi konflik warna antara c2 (Jeruk) dan c3 (Apel) pada simulasi deutan, sehingga pembedaan warna saja mungkin menyulitkan sebagian pembaca. Karena itu pola berbeda (diagonal dan dots) diusulkan sebagai bantuan pembeda. Hasil ini usulan AI; label, included, jenis data, dan urutan perlu Bapak/Ibu periksa dan konfirmasi sebelum perbaikan dilakukan.",
+        "warnings": [
+          "Ada konflik warna antara c2 (Jeruk) dan c3 (Apel) pada simulasi deutan; mohon tinjau pilihan kategori dan pola sebelum repair.",
+          "Simulasi CVD hanya pendekatan, tidak menjamin keterbacaan bagi setiap pembaca.",
+          "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi.",
+          "Hasil ini usulan AI; pengguna wajib mengonfirmasi label, included, jenis data, dan urutan sebelum repair."
+        ]
+      }
+    }
+  ],
+  "corrections": [
+    {
+      "kind": "mapping",
+      "hex": "#FFFFFF",
+      "before": {
+        "colorId": "c1",
+        "label": null,
+        "included": false,
+        "order": null
+      },
+      "after": {
+        "colorId": "c1",
+        "included": false,
+        "label": "Latar/teks",
+        "order": null
+      }
+    }
+  ],
+  "browserErrors": [],
+  "checks": {},
+  "analysis": {
+    "colors": [
+      {
+        "id": "c1",
+        "hex": "#FFFFFF"
+      },
+      {
+        "id": "c2",
+        "hex": "#CD4949"
+      },
+      {
+        "id": "c3",
+        "hex": "#45934F"
+      },
+      {
+        "id": "c4",
+        "hex": "#222222"
+      }
+    ],
+    "idSource": "Icul documented deterministic c1..cN extraction order",
+    "threshold": 10
+  },
+  "semantic": {
+    "visualType": "bar",
+    "dataType": "categorical",
+    "categories": [
+      {
+        "colorId": "c3",
+        "label": "Apel",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "diagonal"
+      },
+      {
+        "colorId": "c2",
+        "label": "Jeruk",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "dots"
+      },
+      {
+        "colorId": "c1",
+        "label": null,
+        "included": false,
+        "order": null
+      },
+      {
+        "colorId": "c4",
+        "label": null,
+        "included": false,
+        "order": null
+      }
+    ],
+    "explanation": "Gambar merupakan diagram batang dengan dua batang berlabel nilai 10. Legenda di bawah grafik menunjukkan bahwa batang hijau (c3) mewakili kategori Apel dan batang merah (c2) mewakili kategori Jeruk, sehingga jenis datanya kategorikal (tanpa urutan intrinsik). Warna putih (c1) adalah latar dan warna gelap (c4) adalah teks serta garis sumbu, jadi keduanya bukan pembawa informasi kategori. Modul 1 mencatat potensi konflik warna antara c2 (Jeruk) dan c3 (Apel) pada simulasi deutan, sehingga pembedaan warna saja mungkin menyulitkan sebagian pembaca. Karena itu pola berbeda (diagonal dan dots) diusulkan sebagai bantuan pembeda. Hasil ini usulan AI; label, included, jenis data, dan urutan perlu Bapak/Ibu periksa dan konfirmasi sebelum perbaikan dilakukan.",
+    "warnings": [
+      "Ada konflik warna antara c2 (Jeruk) dan c3 (Apel) pada simulasi deutan; mohon tinjau pilihan kategori dan pola sebelum repair.",
+      "Simulasi CVD hanya pendekatan, tidak menjamin keterbacaan bagi setiap pembaca.",
+      "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi.",
+      "Hasil ini usulan AI; pengguna wajib mengonfirmasi label, included, jenis data, dan urutan sebelum repair."
+    ]
+  },
+  "status": "stopped",
+  "failure": {
+    "type": "TimeoutError",
+    "message": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('switch', { name: 'Beri pola pada warna #CD4949', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <input role=\"switch\" type=\"checkbox\" class=\"peer sr-only\" aria-label=\"Beri pola pada warna #CD4949\"/>\u001b[22m\n\u001b[2m  - atte"
+  }
+}

@@ -1,0 +1,223 @@
+﻿{
+    "date":  "2026-11-30",
+    "timezone":  "Asia/Jakarta",
+    "sourceRef":  "cf413e1",
+    "modelBudget":  40,
+    "attemptedModelCalls":  33,
+    "observedProviderResponses":  32,
+    "networkFailures":  1,
+    "usageUnknownCalls":  [
+                              1
+                          ],
+    "promptTokens":  49237,
+    "completionTokens":  4059,
+    "totalReportedTokens":  53296,
+    "providerLatencyMs":  {
+                              "Minimum":  1025,
+                              "Maximum":  8920,
+                              "Average":  3598.0625
+                          },
+    "firstAttemptUtc":  "2026-11-30T04:27:43.642Z",
+    "lastResponseUtc":  "2026-11-30T04:40:55.600Z",
+    "answerKeyLeaks":  0,
+    "allRequestsStrict":  true,
+    "fixtures":  [
+                     {
+                         "fixture":  "two",
+                         "status":  "complete",
+                         "applicationRequests":  6,
+                         "modelCallRange":  [
+                                                3,
+                                                12
+                                            ],
+                         "modelResponses":  10,
+                         "promptTokens":  14325,
+                         "completionTokens":  872,
+                         "totalTokens":  15197,
+                         "stageLatencyMs":  {
+                                                "uploadAndExtractionMs":  124,
+                                                "semanticMs":  7152,
+                                                "confirmAndRepairMs":  78,
+                                                "customPatternMs":  124,
+                                                "prepareMs":  4462,
+                                                "evaluateFourModesMs":  11116,
+                                                "downloadMs":  102
+                                            },
+                         "results":  [
+                                         {
+                                             "mode":  "protan",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         },
+                                         {
+                                             "mode":  "deutan",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         },
+                                         {
+                                             "mode":  "tritan",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         },
+                                         {
+                                             "mode":  "grayscale",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         }
+                                     ],
+                         "checks":  {
+                                        "customPatternChangedPixels":  true,
+                                        "maskAndTextAndAlpha":  true,
+                                        "mobileNoOverflow":  true,
+                                        "downloadMatchesNormalPreview":  true
+                                    },
+                         "browserErrors":  [
+
+                                           ],
+                         "teacherCorrections":  [
+
+                                                ]
+                     },
+                     {
+                         "fixture":  "four",
+                         "status":  "complete",
+                         "applicationRequests":  6,
+                         "modelCallRange":  [
+                                                14,
+                                                23
+                                            ],
+                         "modelResponses":  10,
+                         "promptTokens":  14446,
+                         "completionTokens":  986,
+                         "totalTokens":  15432,
+                         "stageLatencyMs":  {
+                                                "uploadAndExtractionMs":  126,
+                                                "semanticMs":  8159,
+                                                "confirmAndRepairMs":  76,
+                                                "customPatternMs":  139,
+                                                "prepareMs":  8499,
+                                                "evaluateFourModesMs":  19290,
+                                                "downloadMs":  105
+                                            },
+                         "results":  [
+                                         {
+                                             "mode":  "protan",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         },
+                                         {
+                                             "mode":  "deutan",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         },
+                                         {
+                                             "mode":  "tritan",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         },
+                                         {
+                                             "mode":  "grayscale",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         }
+                                     ],
+                         "checks":  {
+                                        "customPatternChangedPixels":  true,
+                                        "maskAndTextAndAlpha":  true,
+                                        "mobileNoOverflow":  true,
+                                        "downloadMatchesNormalPreview":  true
+                                    },
+                         "browserErrors":  [
+
+                                           ],
+                         "teacherCorrections":  [
+                                                    {
+                                                        "kind":  "question",
+                                                        "number":  3,
+                                                        "question":  "Batang manakah yang mewakili kategori Apel?",
+                                                        "expectedAnswer":  "A"
+                                                    }
+                                                ]
+                     },
+                     {
+                         "fixture":  "ordinal",
+                         "status":  "complete",
+                         "applicationRequests":  6,
+                         "modelCallRange":  [
+                                                24,
+                                                33
+                                            ],
+                         "modelResponses":  10,
+                         "promptTokens":  14457,
+                         "completionTokens":  1115,
+                         "totalTokens":  15572,
+                         "stageLatencyMs":  {
+                                                "uploadAndExtractionMs":  133,
+                                                "semanticMs":  6191,
+                                                "confirmAndRepairMs":  72,
+                                                "customPatternMs":  145,
+                                                "prepareMs":  9510,
+                                                "evaluateFourModesMs":  9652,
+                                                "downloadMs":  124
+                                            },
+                         "results":  [
+                                         {
+                                             "mode":  "protan",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         },
+                                         {
+                                             "mode":  "deutan",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         },
+                                         {
+                                             "mode":  "tritan",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         },
+                                         {
+                                             "mode":  "grayscale",
+                                             "status":  200,
+                                             "total":  3,
+                                             "beforeCorrect":  3,
+                                             "afterCorrect":  3
+                                         }
+                                     ],
+                         "checks":  {
+                                        "customPatternChangedPixels":  true,
+                                        "maskAndTextAndAlpha":  true,
+                                        "mobileNoOverflow":  true,
+                                        "downloadMatchesNormalPreview":  true
+                                    },
+                         "browserErrors":  [
+
+                                           ],
+                         "teacherCorrections":  [
+
+                                                ]
+                     }
+                 ]
+}
