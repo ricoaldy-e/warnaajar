@@ -1,5 +1,8 @@
 # Modul 2 — semantic analysis dan verification (final handoff)
 
+Status integrasi terkini: [laporan aplikasi penuh](../../../docs/Full-Application-Integration-Report.md).
+Catatan fase live di bawah bersifat historis; task integrasi tidak menjalankan request berbayar.
+
 Owner: Steven. POST /api/analyze (Phase 3), POST /api/verify action=prepare (Phase 4), serta
 action=evaluate dengan deterministic scoring (Phase 5) sudah lolos live acceptance CosmosIn
 pada fixture sintetis. Shared types: src/types/index.ts. Integrasi frontend belum dikerjakan.

@@ -94,7 +94,7 @@ export function WarnaAjarApp() {
 
           <nav
             aria-label="Navigasi utama"
-            className="flex w-full items-center justify-between gap-1 sm:w-auto sm:justify-end sm:gap-2"
+            className="flex w-full flex-wrap items-center justify-between gap-1 sm:w-auto sm:justify-end sm:gap-2"
           >
             {navItems.map((item) => {
               const active = view === item.id;

@@ -1,5 +1,8 @@
 # Integrasi frontend Modul 4
 
+Pembaruan 30 November 2026: Modul 1 kini sudah digabungkan; blocker dan hasil smoke di bawah
+adalah catatan historis. Lihat [integrasi aplikasi penuh](Full-Application-Integration-Report.md).
+
 Tanggal: 29 November 2026. Target tetap `feat/ai-analysis-verification`.
 
 ## Git

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -24,8 +24,8 @@ import {
   analyzeColors,
   decodeImageFile,
   extractColorsFromImage,
-  MODULE_1_AVAILABLE,
-  MODULE_1_BLOCKER,
+  CONFLICT_MODES,
+  DEFAULT_CONFLICT_THRESHOLD,
   pickColorFromImage,
   simulateCvd,
 } from '@/lib/adapters/colorAnalysisAdapter';
@@ -57,27 +57,33 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [pickerActive, setPickerActive] = useState(false);
   const [pickerMessage, setPickerMessage] = useState<string | null>(null);
+  const uploadToken = useRef(0);
+
+  useEffect(() => () => { uploadToken.current += 1; }, []);
 
   const processFile = useCallback(
-    async (file: Blob, name: string) => {
+    async (file: Blob, name: string, token = ++uploadToken.current) => {
       setIsLoading(true);
+      setSourceImage(null);
       setError(null);
       setPickerMessage(null);
       try {
         const imageData = await decodeImageFile(file);
+        if (token !== uploadToken.current) return;
         setSourceImage({ file, name, image: imageData });
         const swatches = extractColorsFromImage(imageData);
-        const analysis = analyzeColors(swatches);
+        const analysis = analyzeColors(swatches, DEFAULT_CONFLICT_THRESHOLD);
         setColorAnalysis(analysis);
         setPickerActive(false);
       } catch (err) {
+        if (token !== uploadToken.current) return;
         setError(
           err instanceof Error
             ? err.message
             : 'Gagal memproses gambar. Pastikan format PNG/JPEG valid.',
         );
       } finally {
-        setIsLoading(false);
+        if (token === uploadToken.current) setIsLoading(false);
       }
     },
     [setColorAnalysis, setSourceImage],
@@ -99,14 +105,18 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
   };
 
   const handleLoadExample = async (preset: ExamplePreset) => {
+    const token = ++uploadToken.current;
     setIsLoading(true);
+    setSourceImage(null);
     setError(null);
     try {
       const res = await fetch(preset.url);
       if (!res.ok) throw new Error('Gagal mengunduh gambar contoh.');
       const blob = await res.blob();
-      await processFile(blob, preset.filename);
+      if (token !== uploadToken.current) return;
+      await processFile(blob, preset.filename, token);
     } catch (err) {
+      if (token !== uploadToken.current) return;
       setError(
         err instanceof Error ? err.message : 'Gagal memuat contoh gambar.',
       );
@@ -227,7 +237,6 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
   if (!sourceImage || !previewImage || !colorAnalysis) {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
-        {!MODULE_1_AVAILABLE && <Alert variant="warning"><span>{MODULE_1_BLOCKER}</span></Alert>}
         <StepHeader
           icon={ScanEye}
           title="Unggah visual pembelajaran"
@@ -339,7 +348,6 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
         }
         actions={
           <>
-            {!MODULE_1_AVAILABLE && <Badge variant="warning">Pemrosesan belum tersedia</Badge>}
             <label
               htmlFor={FILE_INPUT_ID}
               className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-[0.8rem] font-medium hover:bg-muted has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
@@ -457,7 +465,7 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
 
             {conflictCount === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Semua pasangan warna cukup berbeda. Anda tetap bisa lanjut.
+                Tidak ada pasangan di bawah ambang ΔE {colorAnalysis.threshold} pada {CONFLICT_MODES.map((mode) => SIMULATED_MODE_LABELS[mode]).join(', ')}. Ini bukan jaminan keterbacaan.
               </p>
             ) : (
               <ul className="max-h-56 space-y-1.5 overflow-y-auto pr-1">

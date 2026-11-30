@@ -17,7 +17,7 @@ let browser: Browser;
 let page: Page;
 
 beforeAll(async () => {
-  browser = await chromium.launch();
+  browser = await chromium.launch({ channel: 'chrome' });
   page = await browser.newPage();
   // Dua modul tanpa import runtime; masing-masing disuntikkan sebagai module script.
   await page.addScriptTag({ type: 'module', content: `${transpile('../decode.ts')}\nglobalThis.__decode = { decodeImage };` });

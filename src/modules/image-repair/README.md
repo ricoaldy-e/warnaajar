@@ -2,6 +2,10 @@
 
 Owner: Rico. Mencakup FR-07, engine FR-08, dan FR-12. Tipe bersama diimpor dari `@/types`.
 
+Pembaruan integrasi 30 November 2026: pengujian UI dengan ekstraksi/simulasi Icul dan download
+browser terbaru dicatat di [laporan aplikasi penuh](../../../docs/Full-Application-Integration-Report.md).
+Bagian uji browser 27 November di bawah tetap merupakan bukti historis.
+
 ## 1. Public API (`@/modules/image-repair`)
 
 | Export | Tanda tangan / isi |

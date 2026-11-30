@@ -2,6 +2,10 @@
 
 Owner: Icul. Acuan: `PRD.md` (FR-01–FR-04), `docs/PRD-01-Icul.md`, `CONTRACTS.md` §3, §4.1, §9.
 
+Integrasi 30 November 2026: adapter frontend kini me-reexport API publik modul ini, threshold
+awal UI diberikan eksplisit (10, belum final tim). Lihat [laporan aplikasi penuh](../../../docs/Full-Application-Integration-Report.md).
+Test browser menggunakan Google Chrome terpasang (`channel: 'chrome'`) sesuai konfigurasi E2E.
+
 Modul ini mendecode gambar sumber, mengekstrak warna dominan, menyimulasikan CVD, mendeteksi
 potensi konflik warna (ΔE00), dan menyediakan helper color picker. Semua perhitungan dilakukan di
 browser. Modul ini tidak memiliki UI, state global, atau API route, dan tidak memahami makna warna.
@@ -286,8 +290,8 @@ Perbedaan perilaku setelah adapter diganti:
   Dua warna sedekat batas merge (mis. `#FFFFFF` dan `#F0F0F0`) digabung.
 - **Manual picker mengambil satu piksel dari gambar asli.** Pada JPEG atau tepi objek, hasilnya bisa
   sedikit berbeda dari warna area atau hampir sama dengan swatch yang sudah ada.
-- **Test browser membutuhkan Chromium.** File `__tests__/*.browser.test.ts` ikut jalan di `npm test` dan
-  menjalankan Chromium lewat Playwright. Pasang sekali dengan `npx playwright install chromium`.
+- **Test browser membutuhkan Google Chrome terpasang.** File `__tests__/*.browser.test.ts` ikut
+  jalan di `npm test` dan menggunakan `channel: 'chrome'` lewat Playwright.
 - **Batas ukuran dan dimensi gambar menunggu keputusan final** (5 MB / 4096 px adalah usulan).
 - Hanya sRGB. `ImageData` dengan `colorSpace` lain ditolak oleh simulasi dan picker.
 

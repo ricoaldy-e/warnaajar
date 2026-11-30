@@ -324,7 +324,6 @@ export const useSessionStore = create<SessionStore>()((set, get) => {
       if (!checkGuard(guard)) return false;
       set((state) => ({
         verificationStatus: { ...state.verificationStatus, [mode]: status },
-        revision: state.revision + 1,
       }));
       return true;
     },
@@ -340,7 +339,6 @@ export const useSessionStore = create<SessionStore>()((set, get) => {
           ...state.verificationErrors,
           [mode]: undefined,
         },
-        revision: state.revision + 1,
       }));
       return true;
     },
@@ -352,7 +350,6 @@ export const useSessionStore = create<SessionStore>()((set, get) => {
       set((state) => ({
         verificationStatus: { ...state.verificationStatus, [mode]: 'error' as VerificationModeStatus },
         verificationErrors: { ...state.verificationErrors, [mode]: error },
-        revision: state.revision + 1,
       }));
       return true;
     },

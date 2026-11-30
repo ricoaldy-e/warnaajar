@@ -23,7 +23,7 @@ beforeAll(async () => {
   const js = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
-  browser = await chromium.launch();
+  browser = await chromium.launch({ channel: 'chrome' });
   page = await browser.newPage();
   await page.addScriptTag({
     type: 'module',

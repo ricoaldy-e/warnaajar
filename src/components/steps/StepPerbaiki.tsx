@@ -47,14 +47,6 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
   const setPatterns = useSessionStore((s) => s.setPatterns);
   const setRepairResult = useSessionStore((s) => s.setRepairResult);
 
-  const isRendering = Boolean(
-    sourceImage &&
-      colorAnalysis &&
-      confirmedMapping &&
-      patterns.length > 0 &&
-      !repairResult,
-  );
-
   const includedCategories = useMemo(
     () => (confirmedMapping?.categories ?? []).filter((c) => c.included),
     [confirmedMapping],
@@ -78,10 +70,13 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
     );
   }, [colorAnalysis, confirmedMapping, patterns]);
 
+  const isRendering = Boolean(sourceImage && colorAnalysis && confirmedMapping &&
+    patterns.length > 0 && !repairResult && validation.errors.length === 0);
+
   // Re-render selalu berangkat dari sourceImage.image (menghindari penumpukan pola).
   useEffect(() => {
     if (!sourceImage || !colorAnalysis || !confirmedMapping) return;
-    if (patterns.length === 0 || validation.errors.length > 0) return;
+    if (repairResult || patterns.length === 0 || validation.errors.length > 0) return;
 
     const timer = window.setTimeout(() => {
       const result = repairImage(
@@ -97,7 +92,7 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [colorAnalysis, confirmedMapping, patterns, setRepairResult, sourceImage, validation.errors.length]);
+  }, [colorAnalysis, confirmedMapping, patterns, repairResult, setRepairResult, sourceImage, validation.errors.length]);
 
   const handleUpdatePattern = (
     colorId: string,
@@ -225,7 +220,6 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
                         onClick={() => handleUpdatePattern(cat.colorId, { kind })}
                         className={cn(
                           'group relative flex flex-col items-center gap-1.5 rounded-xl border-2 p-1.5 text-xs font-medium transition-all focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-default',
-                          isOrdinal && 'flex-row gap-3 p-2 text-left text-xs',
                           active
                             ? 'border-primary bg-secondary text-foreground'
                             : 'border-transparent bg-muted/60 text-muted-foreground hover:border-border hover:text-foreground',
@@ -237,13 +231,11 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
                           color={hex}
                           className={cn(
                             'w-full rounded-lg text-black/60 ring-1 ring-black/10 ring-inset',
-                            isOrdinal ? 'size-10 w-10 shrink-0' : 'h-11',
+                            'h-11',
                           )}
                         />
                         <span className="leading-tight">
-                          {isOrdinal
-                            ? `${PATTERN_KIND_LABELS[kind]} (satu jenis untuk semua tingkat)`
-                            : PATTERN_KIND_LABELS[kind].split(' (')[0]}
+                          {PATTERN_KIND_LABELS[kind].split(' (')[0]}
                         </span>
                         {other && !active && (
                           <span
@@ -323,8 +315,7 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
               />
             ) : (
               <div className="flex min-h-[300px] items-center justify-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                Merender pola…
+                {validation.errors.length > 0 ? 'Perbaiki konfigurasi pola untuk melihat preview.' : <><Loader2 className="size-4 animate-spin" aria-hidden="true" />Merender pola…</>}
               </div>
             )}
           </Card>

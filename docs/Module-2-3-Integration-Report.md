@@ -1,5 +1,8 @@
 # Laporan integrasi Modul 2–3
 
+Pembaruan 30 November 2026: Icul juga sudah digabungkan; lihat
+[laporan aplikasi penuh](Full-Application-Integration-Report.md) untuk status terkini.
+
 Pembaruan berikutnya: frontend Nepa telah digabungkan. Status terbaru dan blocker Modul 1
 ada di [laporan Modul 4](Module-4-Integration-Report.md). Isi di bawah mencatat tahap merge Modul 2–3.
 

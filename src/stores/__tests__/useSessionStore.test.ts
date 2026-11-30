@@ -277,6 +277,17 @@ describe('useSessionStore — per-mode verification', () => {
     useSessionStore.getState().resetSession();
   });
 
+  it('status running dan hasil mode lain tidak membatalkan request evaluasi aktif', () => {
+    populateFullSession();
+    const store = useSessionStore.getState();
+    const protan = store.beginOperation('verifyEvaluate:protan');
+    const deutan = store.beginOperation('verifyEvaluate:deutan');
+    expect(store.setModeVerificationStatus('protan', 'running', protan)).toBe(true);
+    expect(store.isGuardValid(protan)).toBe(true);
+    expect(store.setModeVerificationResult('deutan', makeVerificationResult('deutan'), deutan)).toBe(true);
+    expect(store.setModeVerificationResult('protan', makeVerificationResult('protan'), protan)).toBe(true);
+  });
+
   it('menyimpan hasil satu mode tanpa menghapus mode lain', () => {
     const store = useSessionStore.getState();
     store.setSourceImage(makeSource());
