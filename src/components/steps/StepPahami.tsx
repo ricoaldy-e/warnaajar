@@ -405,9 +405,6 @@ export function StepPahami({ onNext }: StepPahamiProps) {
                 className="mx-auto border-0 shadow-md"
               />
             </div>
-            <p className="border-t border-border/70 px-4 py-2.5 text-xs text-muted-foreground">
-              Gambar asli — cocokkan dengan legenda.
-            </p>
           </Card>
         </div>
 

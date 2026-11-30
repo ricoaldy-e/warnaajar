@@ -77,7 +77,12 @@ export function WarnaAjarApp() {
   const activeStep = WIZARD_STEPS.find((s) => s.id === step);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div
+      className={cn(
+        'flex min-h-screen flex-col bg-background text-foreground',
+        view === 'landing' && 'lg:h-dvh lg:min-h-0 lg:overflow-hidden',
+      )}
+    >
       <header className="sticky top-0 z-20 border-b border-border/70 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 sm:px-6 lg:px-10">
           <button
@@ -138,7 +143,12 @@ export function WarnaAjarApp() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-10">
+      <main
+        className={cn(
+          'mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-10',
+          view === 'landing' && 'lg:min-h-0 lg:overflow-y-auto lg:py-5',
+        )}
+      >
         {view === 'landing' && (
           <LandingSection
             onStartWorkspace={() => {
