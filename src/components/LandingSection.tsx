@@ -53,11 +53,11 @@ export function LandingSection({
   onStartWorkspace,
 }: LandingSectionProps) {
   return (
-    <section className="space-y-16">
+    <section className="flex flex-col gap-16 lg:h-full lg:gap-5">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-[2rem] border border-border/80 bg-card px-6 py-10 sm:px-10 sm:py-14">
+      <div className="relative overflow-hidden rounded-[2rem] border border-border/80 bg-card px-6 py-10 sm:px-10 sm:py-14 lg:flex lg:min-h-0 lg:flex-1 lg:items-center lg:py-6">
         <div aria-hidden="true" className="bg-grid-soft absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
-        <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
+        <div className="relative grid w-full items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
           <div className="space-y-6">
             <h1 className="text-4xl leading-[1.1] font-extrabold tracking-tight text-balance sm:text-5xl">
               Visual belajar yang tetap terbaca{' '}
@@ -98,7 +98,7 @@ export function LandingSection({
       </div>
 
       {/* Langkah */}
-      <ol className="grid gap-4 sm:grid-cols-3">
+      <ol className="grid shrink-0 gap-4 sm:grid-cols-3">
         {STEPS.map((s, i) => {
           const Icon = s.icon;
           return (
