@@ -438,13 +438,9 @@ export function StepPeriksa({ onNext, inspectionOnly = false, informationIds }: 
 
         {/* Panel warna */}
         <div className="space-y-6 lg:col-span-4">
-          <details className="rounded-2xl border border-border bg-card p-5">
-            <summary className="cursor-pointer text-sm font-medium">Semua kandidat warna ({colorAnalysis.colors.length})</summary>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold">Warna terdeteksi</h2>
-              <Badge variant="secondary">{colorAnalysis.colors.length}</Badge>
-            </div>
-            <ul className="grid grid-cols-2 gap-2">
+          <Card className="p-5">
+            <h2 className="mb-3 font-semibold">Semua kandidat warna ({colorAnalysis.colors.length})</h2>
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2">
               {colorAnalysis.colors.map((swatch) => (
                 <li
                   key={swatch.id}
@@ -466,7 +462,7 @@ export function StepPeriksa({ onNext, inspectionOnly = false, informationIds }: 
                 </li>
               ))}
             </ul>
-          </details>
+          </Card>
 
           <Card className="p-5">
             <div className="mb-3 flex items-center justify-between gap-2">

@@ -1,12 +1,77 @@
 import { expect, test } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
-import { capture, control, fixture, providerState } from './helpers';
+import { analyze, capture, control, fixture, palette, providerState, upload } from './helpers';
 
 const examples = [
   { title: 'Diagram Batang 3 Kategori', labels: ['Hutan', 'Permukiman', 'Pertanian'], palette: ['#45934F', '#CD4949', '#4169E1'], count: 3, ordinal: false },
   { title: 'Peta Tematik 4 Tingkat', labels: ['Rendah', 'Sedang', 'Tinggi', 'Sangat Tinggi'], palette: ['#D9F0A3', '#78C679', '#31A354', '#006837'], count: 4, ordinal: true, visualType: 'map' },
   { title: 'Grafik 4 Kategori · Dua Bulan', labels: ['Apel', 'Jeruk', 'Anggur', 'Pisang'], palette: ['#45934F', '#CD4949', '#4169E1', '#E4C34D'], count: 4, ordinal: false },
 ];
+
+for (const width of [1280, 390]) test(`minor UI: semua kandidat terbuka dan tanpa counter ${width}`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: width === 1280 ? 720 : 844 });
+  await control({ reset: true });
+  await page.goto('/');
+  await upload(page, 5);
+  const candidates = page.getByRole('heading', { name: /Semua kandidat warna \(/ }).locator('..');
+  const swatches = candidates.getByRole('listitem');
+  const initialCount = await swatches.count();
+  expect(initialCount).toBeGreaterThanOrEqual(5);
+  await expect(candidates.getByRole('heading')).toHaveText(`Semua kandidat warna (${initialCount})`);
+  expect(await candidates.evaluate((element) => element.closest('details'))).toBeNull();
+  for (const swatch of await swatches.all()) {
+    await expect(swatch).toBeVisible();
+    expect(await swatch.locator('span').last().evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  }
+  await expect(page.getByRole('heading', { name: 'Potensi konflik kandidat', exact: true })).toBeVisible();
+  await analyze(page);
+  const analysisColors = (await providerState()).calls[0].metadata.analysis!.colors;
+  await expect(swatches).toHaveCount(analysisColors.length);
+  for (const { hex } of analysisColors) await expect(candidates.getByText(hex, { exact: true })).toBeVisible();
+  const others = page.locator('details').filter({ hasText: 'Warna lain — periksa bila diperlukan' });
+  await expect(others).not.toHaveAttribute('open', '');
+  await expect(page.getByRole('switch', { checked: true })).toHaveCount(5);
+  await expect(page.getByText(/\d+\/4 kategori dipilih/)).toHaveCount(0);
+  await expect(page.getByText('5 kategori dipilih, maksimal 4.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Konfirmasi & Terapkan Pola' })).toBeDisabled();
+  await expect(page.getByRole('checkbox', { name: 'Gambar ini berisi beberapa grafik yang berdiri sendiri.' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await capture(page, info, 'confirmation.png');
+
+  await page.getByRole('button', { name: 'Ambil warna', exact: true }).click();
+  const canvas = page.locator('canvas').first();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('Canvas missing');
+  await canvas.click({ position: { x: box.width * 742 / 800, y: box.height * 102 / 500 } });
+  await expect(candidates.getByText('#00FFFF', { exact: true })).toBeVisible();
+  await expect(swatches).toHaveCount(initialCount + 1);
+  await expect(candidates.getByRole('heading')).toHaveText(`Semua kandidat warna (${initialCount + 1})`);
+  await expect(page.getByText('Hasil AI', { exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await capture(page, info, 'picker.png');
+  expect((await providerState()).calls.map((call) => call.operation)).toEqual(['analyze']);
+});
+
+test('satu kategori valid tetap diproses; nol kategori dan nama kosong diblokir', async ({ page }) => {
+  await control({ reset: true });
+  await page.goto('/');
+  await upload(page, 1);
+  const confirm = page.getByRole('button', { name: 'Konfirmasi & Terapkan Pola' });
+  await expect(confirm).toBeDisabled();
+  await expect(page.getByText('Langkah 2: nyalakan "Beri pola" pada minimal 1 warna.', { exact: true })).toBeVisible();
+  await expect(page.getByText(/\d+\/4 kategori dipilih/)).toHaveCount(0);
+  const toggle = page.getByRole('switch', { name: `Beri pola pada warna ${palette[0]}`, exact: true });
+  await toggle.focus();
+  await toggle.press('Space');
+  await expect(confirm).toBeDisabled();
+  await expect(page.getByText(/Isi nama kategori sesuai legenda/)).toBeVisible();
+  await page.getByRole('textbox', { name: `Nama kategori untuk warna ${palette[0]}`, exact: true }).fill('Apel');
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await page.getByRole('button', { name: 'Lanjut: Preview & Download' }).click();
+  await expect(page.getByRole('heading', { name: 'Pola diterapkan pada 1 dari 1 kategori.' })).toBeVisible();
+  expect((await providerState()).calls).toHaveLength(0);
+});
 
 for (const example of examples) test(`sample lengkap: ${example.title}`, async ({ page }, info) => {
   const requests: string[] = [];

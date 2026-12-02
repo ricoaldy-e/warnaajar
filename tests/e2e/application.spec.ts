@@ -28,8 +28,9 @@ test('dua kategori: satu analyze, nol verification dan PNG normal', async ({ pag
   const initial = await canvasPixels(page, 'Gambar sesudah perbaikan, mode Normal');
   assertRepair(before, initial, 2);
   await page.getByRole('group', { name: 'Jenis pola untuk Apel lokal' }).getByRole('button', { name: 'Silang', exact: true }).click();
-  await expect.poll(async () => JSON.stringify(await canvasPixels(page, 'Gambar sesudah perbaikan, mode Normal'))).not.toBe(JSON.stringify(initial));
+  await expect(page.getByRole('button', { name: 'Lanjut: Preview & Download' })).toBeEnabled();
   const result = await canvasPixels(page, 'Gambar sesudah perbaikan, mode Normal');
+  expect(result).not.toEqual(initial);
   assertRepair(before, result, 2);
   for (const name of ['Protan', 'Deutan', 'Tritan', 'Hitam-putih']) {
     await page.getByRole('group', { name: 'Mode simulasi perbandingan (sama untuk kedua gambar)' }).getByRole('button', { name, exact: true }).click();
@@ -78,7 +79,9 @@ test('empat kategori: legenda dan area berpola, duplicate ditolak, reset dari su
 
 test('lima kategori dan multi visual memblokir repair tanpa memotong hasil', async ({ page }) => {
   await upload(page, 5); await analyze(page);
-  await expect(page.getByText('5/4 kategori dipilih', { exact: false })).toBeVisible();
+  await expect(page.getByText('5 kategori dipilih, maksimal 4.', { exact: false })).toBeVisible();
+  await expect(page.getByText(/\d+\/4 kategori dipilih/)).toHaveCount(0);
+  await expect(page.getByRole('switch', { checked: true })).toHaveCount(5);
   await expect(page.getByRole('button', { name: 'Konfirmasi & Terapkan Pola' })).toBeDisabled();
   await expect(page.getByRole('button', { name: /Tahap 3:/ })).toBeDisabled();
   await page.getByRole('checkbox', { name: 'Gambar ini berisi beberapa grafik yang berdiri sendiri.' }).check();

@@ -291,7 +291,6 @@ export function StepPahami({ onNext, isMultiVisual, onMultiVisualChange }: StepP
   }
 
   const isOrdinal = draftDataType === 'ordinal';
-  const overLimit = includedCategories.length > MAX_CATEGORIES;
 
   const contextFields = (
     <details className="group">
@@ -534,15 +533,7 @@ export function StepPahami({ onNext, isMultiVisual, onMultiVisualChange }: StepP
               </details>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-              <span
-                className={cn(
-                  'font-medium',
-                  overLimit ? 'text-destructive' : 'text-muted-foreground',
-                )}
-              >
-                {includedCategories.length}/{MAX_CATEGORIES} kategori dipilih
-              </span>
+            <div className="text-sm">
               <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
                 <input
                   type="checkbox"
