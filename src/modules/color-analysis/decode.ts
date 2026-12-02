@@ -6,7 +6,7 @@ export interface DecodeLimits {
   maxSidePx: number;
 }
 
-// Baseline usulan PRD §FR-01, belum final (PRD §15). Override lewat parameter `limits`.
+// Batas default unggahan. Override lewat parameter `limits`.
 export const DEFAULT_DECODE_LIMITS: DecodeLimits = { maxBytes: 5 * 1024 * 1024, maxSidePx: 4096 };
 
 export type ImageDecodeErrorCode =

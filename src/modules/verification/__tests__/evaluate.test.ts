@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { POST } from '@/app/api/verify/route';
 import { MAX_AI_IMAGE_BYTES, MAX_METADATA_BYTES, MAX_REQUEST_BYTES } from '@/modules/ai-analysis/http';
 import { questions } from '@/modules/ai-analysis/__tests__/fixtures';
+import { serializedRequest } from '@/modules/ai-analysis/__tests__/analyze-fixtures';
 import { verificationResultSchemaFor } from '../schemas';
 import { afterBytes, afterImage, answers, answeringReply, beforeBytes, beforeImage, evaluateForm } from './evaluate-fixtures';
 
@@ -226,7 +227,7 @@ it.each([
   ['after', 413, () => new File([new Uint8Array(MAX_REQUEST_BYTES)], 'a.png', { type: 'image/png' })],
 ] as const)('validasi gambar %s status %s sebelum network', async (field, status, makeFile) => {
   const form = evaluateForm(); form.set(field, makeFile());
-  expect((await POST(request(form))).status).toBe(status);
+  expect((await POST(await serializedRequest('https://warnaajar.test/api/verify', form))).status).toBe(status);
   expect(fetchMock).not.toHaveBeenCalled();
 });
 

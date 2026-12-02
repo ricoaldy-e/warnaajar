@@ -11,7 +11,7 @@ import { analysis, semantic } from '@/modules/ai-analysis/__tests__/fixtures';
 import { recommendPatterns, repairImage } from '@/modules/image-repair';
 import { fillRect, solidImage } from '@/modules/image-repair/__tests__/fixtures';
 
-// Encoder fixture Node: browser Canvas dan simulasi Icul diuji terpisah.
+// Encoder fixture Node: browser Canvas dan simulasi CVD diuji terpisah.
 function fixturePng(image: ImageData): File {
   const chunk = (name: string, bytes: Buffer) => {
     const type = Buffer.from(name), size = Buffer.alloc(4), checksum = Buffer.alloc(4);

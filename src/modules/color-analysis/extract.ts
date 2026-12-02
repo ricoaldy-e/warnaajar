@@ -2,7 +2,7 @@
 import { differenceEuclidean } from 'culori';
 import type { ColorSwatch } from '@/types';
 
-// Nilai awal, belum disepakati tim (PRD §15).
+// Batas jumlah swatch otomatis; bisa di-override lewat `options.maxColors`.
 export const DEFAULT_MAX_COLORS = 12;
 /** Piksel dengan alpha di bawah ini diabaikan (transparan / tepi anti-aliasing tipis). */
 export const MIN_OPAQUE_ALPHA = 128;
@@ -13,7 +13,7 @@ export const MERGE_OKLAB_DISTANCE = 0.05;
 /** Selisih maksimum per kanal sRGB (0–255) yang juga digabung: toleransi noise/kompresi. OKLab dan ΔE00
  * sangat curam dekat hitam (#000000 vs #000800: OKLab 0,12; ΔE00 4,8), sehingga tanpa aturan ini noise pada
  * teks hitam menjadi beberapa swatch dan konflik palsu di FR-03. Juga batas kekompakan kotak Median Cut. */
-export const MERGE_RGB_CHANNEL_DELTA = 12;
+const MERGE_RGB_CHANNEL_DELTA = 12;
 
 // Histogram 5 bit per kanal (32.768 sel): memori tetap, dan noise JPEG terkumpul dalam sedikit sel.
 // Sel selebar 8 < MERGE_RGB_CHANNEL_DELTA, jadi kuantisasi tidak menyatukan warna yang tidak akan digabung.

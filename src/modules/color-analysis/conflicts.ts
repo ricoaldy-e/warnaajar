@@ -6,7 +6,7 @@ import { simulateHex } from './simulate';
 
 /**
  * Mode yang dianalisis, berurutan sesuai urutan hasil. `grayscale` sengaja tidak disertakan:
- * apakah grayscale menghasilkan konflik belum disepakati (CONTRACTS.md §4.1, §9).
+ * grayscale hanya dipakai untuk preview dan evaluasi, bukan deteksi konflik.
  */
 export const CONFLICT_MODES: readonly SimulatedMode[] = ['protan', 'deutan', 'tritan'];
 
@@ -34,9 +34,9 @@ function validateColors(colors: unknown): asserts colors is ColorSwatch[] {
 
 /**
  * Potensi konflik: pasangan swatch unik (i < j) yang ΔE00-nya, setelah keduanya disimulasikan pada mode
- * yang sama, lebih kecil dari `threshold` (`deltaE < threshold`, usulan CONTRACTS.md §3).
+ * yang sama, lebih kecil dari `threshold` (`deltaE < threshold`).
  * Urutan hasil: CONFLICT_MODES, lalu indeks swatch A, lalu indeks swatch B. `colorAId` selalu swatch yang lebih awal.
- * Mode normal tidak menghasilkan konflik. `threshold` tidak memiliki default: nilainya keputusan tim (PRD §15).
+ * Mode normal tidak menghasilkan konflik. `threshold` tidak memiliki default: pemanggil wajib memberikannya.
  * Melempar `RangeError` untuk colors atau threshold yang tidak valid. Input tidak diubah.
  */
 export function analyzeColors(colors: ColorSwatch[], threshold: number): ColorAnalysisResult {

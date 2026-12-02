@@ -90,7 +90,7 @@ function validateFields(form: FormData, files: readonly string[], required: read
   }
 }
 
-export function parseJsonField<T>(form: FormData, name: string, schema: z.ZodType<T>): T {
+function parseJsonField<T>(form: FormData, name: string, schema: z.ZodType<T>): T {
   const entry = form.get(name);
   if (typeof entry !== 'string') throw new Module2Error('INVALID_INPUT');
   let value: unknown;

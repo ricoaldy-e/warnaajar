@@ -206,10 +206,10 @@ describe('simulateCvd', () => {
   });
 });
 
-// PRD-01 §7 v1.1: fungsi simulasi yang sama dipakai untuk gambar sumber dan gambar repair, empat mode uji.
+// Fungsi simulasi yang sama dipakai untuk gambar sumber dan gambar repair, empat mode uji.
 // Gambar "repair" di sini sintetis (sumber + garis pola), bukan keluaran repairImage Modul 3: bagi simulateCvd
 // keduanya sama-sama ImageData sRGB berdimensi sama, dan test ini tidak menambah ketergantungan ke modul lain.
-describe('simulateCvd — gambar sumber dan gambar repair (PRD-01 §7 v1.1)', () => {
+describe('simulateCvd — gambar sumber dan gambar repair', () => {
   const WIDTH = 24;
   const HEIGHT = 16;
   const isPattern = (x: number, y: number) => y >= 4 && y < 12 && (x + y) % 4 === 0;

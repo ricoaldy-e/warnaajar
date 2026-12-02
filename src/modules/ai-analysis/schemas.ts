@@ -81,7 +81,7 @@ export function semanticAnalysisSchemaFor(colors: readonly ColorSwatch[]) {
   );
 }
 
-// Wrapper internal sesuai CONTRACTS §2.1; belum menambah tipe publik di src/types.
+// Schema mapping terkonfirmasi (bentuk ConfirmedMapping di src/types).
 export const confirmedMappingSchema = z.strictObject({
   dataType: z.enum(['categorical', 'ordinal']),
   categories: categoriesSchema,

@@ -1,4 +1,4 @@
-// Nilai awal, belum disepakati tim (PRD.md §15).
+// Konstanta default engine pola.
 import type { PatternKind } from '@/types';
 
 // Urutan ini juga urutan pemakaian pada data categorical.

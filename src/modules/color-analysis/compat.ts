@@ -1,4 +1,4 @@
-// Lapisan kompatibilitas untuk adapter sementara Modul 4 (signature sama dengan colorAnalysisAdapter Nepa).
+// Signature ramah UI yang dipakai adapter di src/lib/adapters.
 // Hanya meneruskan ke fungsi inti; tidak menambah default atau mengubah perilaku fungsi inti.
 import type { ColorSwatch } from '@/types';
 import { extractColors } from './extract';

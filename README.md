@@ -1,93 +1,80 @@
 # WarnaAjar
 
-Website untuk membantu pembuat materi menemukan dan memperbaiki hambatan penglihatan warna pada
-visual pembelajaran (diagram, peta tematik, tabel berwarna) untuk guru dan dosen.
-Alur: **Pilih Gambar → Periksa & Konfirmasi → Beri Pola → Preview & Download**.
-Output PNG berwarna asli dengan penanda tambahan nonwarna. Kategori lomba: Quality Education (SDG 4).
+WarnaAjar membantu guru dan dosen menemukan serta memperbaiki bagian visual pembelajaran yang
+sulit dibedakan oleh penyandang buta warna, misalnya diagram batang, peta tematik, atau tabel
+berwarna. Warna asli tetap dipertahankan; WarnaAjar menambahkan pola sebagai penanda nonwarna,
+lalu hasilnya dapat diunduh sebagai PNG.
 
-Uji Terbaca tidak tersedia pada UI utama. Backend verification dan pengujiannya tetap disimpan
-untuk pengembangan berikutnya. Alur dengan AI memakai satu analyze dan nol verify; jalur manual
-dapat diselesaikan tanpa AI. [Laporan perbaikan produk dan QA](docs/Post-Integration-Improvement-Report.md).
+Kategori lomba: Quality Education (SDG 4).
 
-> Keempat modul telah digabungkan pada branch integrasi. Hasil pengujian dan batas dukungan
-> dicatat dalam [laporan integrasi aplikasi](docs/Full-Application-Integration-Report.md).
-> Live E2E tiga fixture dan keputusan kesiapan hosting: [laporan final QA](docs/Final-Live-E2E-Report.md).
+## Cara menggunakan
 
-## Modul dan ownership
+1. **Pilih Gambar.** Unggah PNG/JPEG atau pilih salah satu contoh: diagram batang 3 kategori,
+   peta kepadatan 4 tingkat, atau grafik 4 kategori.
+2. **Periksa & Konfirmasi.** Lihat simulasi buta warna dan warna yang berpotensi tertukar. Gunakan
+   analisis AI (opsional) atau isi nama kategori secara manual, lalu pilih 1–4 kategori yang akan
+   diberi pola. Untuk data bertingkat, tentukan urutannya.
+3. **Beri Pola.** Atur jenis dan kerapatan pola, periksa legenda dan peringatan, atau kembalikan
+   ke rekomendasi awal.
+4. **Preview & Download.** Bandingkan hasil pada mode Normal, Protan, Deutan, Tritan, dan hitam-putih,
+   lalu unduh PNG. Mode simulasi hanya untuk pratinjau dan tidak mengubah file yang diunduh.
 
-| Modul | Pemilik | Folder |
+Seluruh alur dapat diselesaikan tanpa AI.
+
+## Teknologi
+
+Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui, Canvas API, Culori, Zustand,
+Zod, Vitest, dan Playwright. Analisis AI memakai model melalui API CosmosIn (kompatibel OpenAI).
+
+## Struktur dan tim
+
+| Modul | Folder | Penanggung jawab |
 |---|---|---|
-| 1. Image processing & color analysis | Icul | `src/modules/color-analysis/` |
-| 2. AI semantic analysis & verification | Steven | `src/modules/ai-analysis/`, `src/modules/verification/`, `src/app/api/` |
-| 3. Image repair & pattern engine | Rico | `src/modules/image-repair/` |
-| 4. Frontend, UI/UX & integrasi | Nepa | `src/app/` (selain `api/`), `src/components/`, `src/stores/`, `public/`, `tests/e2e/` |
+| Analisis warna & simulasi | `src/modules/color-analysis/` | Irsyad |
+| Analisis semantik AI | `src/modules/ai-analysis/`, `src/modules/verification/`, `src/app/api/` | Steven |
+| Perbaikan gambar & pola | `src/modules/image-repair/` | Rico |
+| Antarmuka & integrasi | `src/app/`, `src/components/`, `src/stores/`, `tests/e2e/` | Naifah |
 
-Bersama: `src/types/` (kontrak, `PRD.md` §8.1) dan `src/lib/`.
-Detail: [PRD.md](PRD.md) dan folder [docs/](docs/).
+Tipe bersama antarmodul ada di `src/types/`; adapter UI dan helper Canvas di `src/lib/`.
 
-## Setup lokal
+## Menjalankan secara lokal
 
-Butuh Node.js **24.15+** (atau 22.22.2+).
+Butuh Node.js 24.15+ (atau 22.22.2+).
 
 ```bash
 npm install
 cp .env.example .env.local      # PowerShell: Copy-Item .env.example .env.local
-# Test browser memakai Google Chrome terpasang (channel chrome).
 npm run dev                     # http://localhost:3000
 ```
 
-Isi `.env.local`:
+Variabel lingkungan (hanya dibaca di server):
 
-- `COSMOS_API_KEY`: API key CosmosIn, hanya di server dan tidak di-commit.
-- `COSMOS_BASE_URL`: `https://api.cosmosin.io/v1`.
-- `COSMOS_MODEL`: `deepseek-v4.1-flash`.
+| Nama | Keterangan |
+|---|---|
+| `COSMOS_API_KEY` | API key CosmosIn. Jangan di-commit. |
+| `COSMOS_BASE_URL` | `https://api.cosmosin.io/v1` |
+| `COSMOS_MODEL` | `deepseek-v4.1-flash` |
 
-## Perintah
+## Pengujian
 
 | Perintah | Fungsi |
 |---|---|
-| `npm run dev` | Server pengembangan |
-| `npm run build` / `npm start` | Build dan jalankan produksi |
-| `npm run typecheck` | Generate tipe route, lalu `tsc --noEmit` |
+| `npm run typecheck` | Pemeriksaan tipe TypeScript |
 | `npm run lint` | ESLint |
-| `npm test` | Unit/integration Vitest dan test browser Modul 1 di Chrome |
-| `npm run test:e2e` | Playwright pada build produksi; jalankan `npm run build` terlebih dahulu |
+| `npm test` | Unit dan integration test (Vitest) |
+| `npm run test:e2e` | End-to-end test (Playwright); jalankan `npm run build` terlebih dahulu |
 
-E2E menjalankan server terisolasi pada port 3100 dan provider mock lokal pada port 4319.
-Transport CosmosIn dialihkan oleh preload test di `tests/e2e/provider-transport.mjs`; key test
-bukan secret, tidak memakai saldo atau key lokal. API routes, SDK, strict schema, Zod, scoring,
-Canvas, simulasi Icul, engine Rico, dan UI Nepa tetap nyata. Jangan menjalankan harness test
-sebagai server produksi. `npm run dev` dan `npm start` biasa memakai provider asli.
+Test browser memakai Google Chrome yang terpasang. E2E berjalan pada port 3100 dengan provider AI
+tiruan di port 4319, sehingga tidak memakai API key atau saldo CosmosIn.
 
-## Scope dan keterbatasan MVP
+## Batasan
 
-- Satu visual PNG/JPEG per sesi, maksimal empat kategori informasi untuk repair otomatis;
-  warna teks/latar tetap dapat diekstraksi. Tanpa login, database, atau penyimpanan permanen.
-- Targetnya visual berwarna datar. Foto, gradien/heatmap, dan ilustrasi kompleks tidak didukung.
-- Analisis warna dan perbaikan berjalan di browser; untuk analisis AI, gambar dikirim lewat server
-  ke CosmosIn.
-- Input di atas 5 MiB atau sisi terpanjang 4096 px ditolak tanpa downscale export diam-diam.
-- Threshold konflik awal UI adalah 10 dan masih memerlukan kalibrasi tim. Icul menghitung
-  konflik pada Protan/Deutan/Tritan; grayscale tersedia untuk preview dan evaluasi.
-- Satu PNG normal dengan pola dapat diunduh tanpa evaluasi AI. Masking warna datar tidak
-  menjamin teks sewarna fill, garis tipis, atau legenda mini terlindungi sempurna.
-- Bukan alat diagnosis buta warna dan tidak menjamin aksesibilitas bagi semua orang.
-- Simulasi CVD adalah aproksimasi, bukan pengalaman pasti setiap siswa/mahasiswa. Pola tidak
-  menjamin keterbacaan semua individu. Verification backend merupakan heuristik AI dan berada
-  di luar alur utama MVP saat ini.
-
-## Cara menggunakan
-
-1. **Pilih Gambar:** unggah PNG/JPEG atau pilih contoh batang 3 kategori, peta 4 tingkat, atau
-   grafik 4 kategori pada Januari/Februari. Beberapa kelompok batang tetap satu visual.
-2. **Periksa & Konfirmasi:** lihat simulasi dan konflik, gunakan analisis AI opsional atau isi manual.
-   Periksa nama dan aktifkan Beri Pola pada 1–4 kategori informasi. Warna lain tetap dapat dipilih;
-   picker tersedia untuk kategori terlewat. Nama excluded tidak wajib. Pilih kategori tanpa tingkatan
-   atau bertingkat; isi urutan ordinal. Beberapa grafik independen harus diunggah terpisah.
-3. **Beri Pola:** atur jenis/kerapatan, periksa legenda dan warning, gunakan reset bila diperlukan.
-   Perubahan kategori harus dikonfirmasi ulang sebelum hasil berikutnya tersedia.
-4. **Preview & Download:** bandingkan lima mode preview, lihat kategori yang benar-benar berpola,
-   kembali edit jika diperlukan, lalu unduh PNG normal terbaru. Simulasi tidak mengubah PNG export.
-
-Contoh dibuat ulang secara deterministik dengan `node scripts/generate-product-examples.mjs`.
-Grafik lima kategori disimpan sebagai fixture negatif di `scripts/fixtures/`.
+- Satu gambar PNG/JPEG per sesi, maksimal 5 MiB dan sisi terpanjang 4096 px. Pola otomatis untuk
+  maksimal empat kategori.
+- Ditujukan untuk visual berwarna datar. Foto, gradien, heatmap, dan ilustrasi kompleks belum didukung.
+- Analisis warna dan perbaikan berjalan di browser. Gambar hanya dikirim ke server (lalu ke CosmosIn)
+  saat analisis AI digunakan. Tidak ada login, database, atau penyimpanan permanen.
+- Teks yang sewarna dengan area isian, garis tipis, atau legenda yang sangat kecil belum tentu
+  terlindungi sempurna oleh pola.
+- Simulasi buta warna adalah aproksimasi. WarnaAjar bukan alat diagnosis dan tidak menjamin
+  keterbacaan bagi setiap individu.

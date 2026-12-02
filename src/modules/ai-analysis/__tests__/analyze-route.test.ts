@@ -5,7 +5,7 @@ import { POST } from '@/app/api/analyze/route';
 import { MAX_AI_IMAGE_BYTES, MAX_METADATA_BYTES, MAX_REQUEST_BYTES } from '../http';
 import { semanticAnalysisSchemaFor } from '../schemas';
 import { analysis, semantic } from './fixtures';
-import { analyzeForm, providerReply, sourceImage } from './analyze-fixtures';
+import { analyzeForm, providerReply, serializedRequest, sourceImage } from './analyze-fixtures';
 
 vi.mock('server-only', () => ({}));
 
@@ -54,7 +54,7 @@ it.each([
   ['duplicate image', (form: FormData) => form.append('image', sourceImage()), 400, 'INVALID_INPUT'],
 ] as const)('%s ditolak sebelum provider dipanggil', async (_name, mutate, status, code) => {
   const form = analyzeForm(); mutate(form);
-  const response = await POST(request(form));
+  const response = await POST(await serializedRequest('https://warnaajar.test/api/analyze', form));
   expect(response.status).toBe(status);
   expect(await response.json()).toEqual({ error: { code, message: expect.any(String) } });
   expect(fetchMock).not.toHaveBeenCalled();

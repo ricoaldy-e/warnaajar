@@ -1,4 +1,4 @@
-export const AI_MAX_IMAGE_BYTES = 1_572_864; // 1.5 MiB (CONTRACTS v1.1 §5)
+const AI_MAX_IMAGE_BYTES = 1_572_864; // 1,5 MiB, sama dengan MAX_AI_IMAGE_BYTES di server.
 
 export function drawImageDataToCanvas(
   canvas: HTMLCanvasElement,
@@ -11,7 +11,7 @@ export function drawImageDataToCanvas(
   ctx.putImageData(image, 0, 0);
 }
 
-export function imageDataToBlob(
+function imageDataToBlob(
   image: ImageData,
   mimeType: 'image/png' | 'image/jpeg' = 'image/png',
   quality?: number,

@@ -210,7 +210,7 @@ describe('extractColors', () => {
   });
 });
 
-// PRD-01 §7 v1.1: batas 1–4 kategori informasi milik mapping/UI, bukan batas jumlah swatch ekstraksi.
+// Batas 1–4 kategori informasi milik mapping/UI, bukan batas jumlah swatch ekstraksi.
 // Fixture diagram batang sintetis: warna datar, luas tiap area diketahui (ground truth di komentar).
 const BACKGROUND = '#FFFFFF';
 const TEXT = '#222222';
@@ -229,7 +229,7 @@ function barChart(width: number, height: number, colors: readonly string[], heig
   });
 }
 
-describe('extractColors — jumlah kategori (PRD-01 §7 v1.1)', () => {
+describe('extractColors — jumlah kategori', () => {
   it('empat kategori + latar + teks menghasilkan enam swatch dengan hex persis', () => {
     // 160×130 = 20.800 px. Batang 25 px × tinggi 80/60/40/20 = 2.000/1.500/1.000/500 px (≥ 2,4%).
     // Teks + sumbu: sumbu 150 × 2 = 300 px + goresan teks 33 × 10 = 330 px, total 630 px (3,0%). Sisanya latar.

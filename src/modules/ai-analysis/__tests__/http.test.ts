@@ -5,6 +5,7 @@ import {
   Module2Error, parseAnalyzeRequest, parseVerifyRequest, readMultipart,
 } from '../http';
 import { analysis, mapping, questions } from './fixtures';
+import { serializedRequest } from './analyze-fixtures';
 
 vi.mock('server-only', () => ({}));
 
@@ -180,7 +181,7 @@ describe('body multipart dan batas aktual', () => {
   });
   it('batas total berlaku pada multipart nyata', async () => {
     const form = analyzeForm(); form.append('padding', file(new Uint8Array(MAX_REQUEST_BYTES)));
-    await expect(parseAnalyzeRequest(request(form))).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+    await expect(parseAnalyzeRequest(await serializedRequest('https://warnaajar.test/api', form))).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
   });
   it('menolak metadata JSON >64 KiB', async () => {
     const form = analyzeForm(); form.append('context', JSON.stringify({ subject: 'x'.repeat(MAX_METADATA_BYTES) }));

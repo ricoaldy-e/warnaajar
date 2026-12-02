@@ -260,7 +260,7 @@ export function StepPahami({ onNext, isMultiVisual, onMultiVisualChange }: StepP
 
     setConfirmedMapping(mapping);
 
-    // Jalankan rekomendasi awal & repair pertama via engine Rico (Modul 3).
+    // Jalankan rekomendasi awal & repair pertama via engine image-repair.
     const { configs } = recommendPatterns(
       normalizedCategories,
       colorAnalysis.colors,

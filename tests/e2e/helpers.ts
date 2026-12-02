@@ -65,11 +65,6 @@ export async function goToResults(page: Page) {
   await page.getByRole('button', { name: 'Lanjut: Preview & Download' }).click();
   await expect(page.getByRole('button', { name: 'Unduh PNG', exact: true })).toBeEnabled();
 }
-export async function prepare(page: Page) {
-  await page.getByRole('button', { name: 'Siapkan soal', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'Kunci jawaban pertanyaan 1', exact: true })).toHaveValue('A');
-  await expect(page.getByRole('textbox', { name: 'Kunci jawaban pertanyaan 2', exact: true })).toHaveValue('B');
-}
 export async function canvasPixels(page: Page, name: string) {
   return page.getByRole('img', { name, exact: true }).evaluate((element) => {
     const canvas = element as HTMLCanvasElement;

@@ -1,4 +1,4 @@
-// Satu-satunya sumber tipe bersama (PRD.md §8.1). Ubah hanya lewat kesepakatan tim.
+// Satu-satunya sumber tipe bersama antarmodul.
 export type CvdMode = 'normal' | 'protan' | 'deutan' | 'tritan' | 'grayscale';
 export type SimulatedMode = Exclude<CvdMode, 'normal'>;
 export type VisualType = 'bar' | 'pie' | 'line' | 'map' | 'table' | 'unknown';
@@ -57,7 +57,7 @@ export interface VerificationQuestion {
   expectedAnswer: string;
 }
 
-export type AnswerStatus = 'correct' | 'incorrect' | 'uncertain';
+type AnswerStatus = 'correct' | 'incorrect' | 'uncertain';
 export interface VerifiedAnswer {
   answer: string | null;
   status: AnswerStatus;
@@ -73,7 +73,7 @@ export interface VerificationResult {
   warnings: string[];
 }
 
-// Tambahan integrasi dan state sesi (CONTRACTS.md §2.1 & §7).
+// Tambahan integrasi dan state sesi.
 export interface ConfirmedMapping {
   dataType: Exclude<DataType, 'unknown'>;
   categories: SemanticCategory[];
@@ -82,13 +82,6 @@ export interface ConfirmedMapping {
 export interface AnalysisContext {
   subject?: string;
   grade?: string;
-}
-
-export interface ApiErrorResponse {
-  error: {
-    code: string;
-    message: string;
-  };
 }
 
 export interface SourceImage {

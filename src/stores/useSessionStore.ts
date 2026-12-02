@@ -19,7 +19,7 @@ import type {
 /**
  * Operasi yang berjalan lintas sesi (tidak per mode).
  */
-export type SessionOperation =
+type SessionOperation =
   | 'colorAnalysis'
   | 'semanticAnalysis'
   | 'repair'
@@ -33,7 +33,7 @@ export type EvaluateOperation = `verifyEvaluate:${SimulatedMode}`;
 
 export type AsyncOperation = SessionOperation | EvaluateOperation;
 
-export interface OperationGuard {
+interface OperationGuard {
   operation: AsyncOperation;
   revision: number;
   token: number;
@@ -43,7 +43,7 @@ export type RevisionGuard = number | OperationGuard;
 
 // ─── Action interface ───────────────────────────────────────────────────────
 
-export interface SessionActions {
+interface SessionActions {
   /** Ganti gambar sumber — reset semua turunan. */
   setSourceImage: (sourceImage: SourceImage | null) => void;
 
@@ -171,7 +171,7 @@ const EMPTY_VERIFICATION = {
 /**
  * Store sesi tunggal di memori browser (tanpa persist middleware).
  *
- * Aturan invalidasi (CONTRACTS v1.1 §7):
+ * Aturan invalidasi:
  * - Ganti gambar     → reset semua turunan, termasuk semua verification.
  * - Ubah warna       → reset semantic, mapping, pola, repair, pertanyaan, semua verification.
  * - Konfirmasi ulang mapping → reset pola, repair, pertanyaan, semua verification.

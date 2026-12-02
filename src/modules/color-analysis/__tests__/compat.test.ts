@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Lapisan kompatibilitas Modul 4: signature adapter sementara, perilaku mengikuti fungsi inti. Fixture sintetis.
+// Signature ramah UI (compat.ts): perilaku mengikuti fungsi inti. Fixture sintetis.
 import { differenceEuclidean } from 'culori';
 import { describe, expect, it } from 'vitest';
 import {
