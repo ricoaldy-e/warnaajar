@@ -1,7 +1,11 @@
 # WarnaAjar — Product Requirements Document (PRD)
 
-> **Status:** Final MVP Scope v1.1 — revisi requirement untuk sinkronisasi tim; bukan klaim implementasi selesai  
-> **Versi:** 1.1 — 27 November 2026  
+> **Revisi produk aktif - 30 November 2026:** Pilih Gambar -> Periksa & Konfirmasi -> Beri Pola -> Preview & Download. Uji Terbaca tidak tersedia pada UI utama, menu tambahan, atau CTA. Backend verification, scoring, schemas, types, API dan test-nya dipertahankan untuk pengembangan berikutnya. Happy path: satu analyze, nol verify; manual: nol call. Ketentuan UI verification di bagian baseline/historis berikut digantikan keputusan ini; bentuk kontrak teknis tetap. Lihat [laporan implementasi](docs/Post-Integration-Improvement-Report.md).
+
+
+> **Status:** MVP setelah perbaikan produk — alur adaptasi dan download tanpa UI verification
+>
+> **Versi produk:** 1.2 — 30 November 2026; bentuk kontrak teknis tetap v1.1
 > **Produk:** WarnaAjar  
 > **Kategori:** Website · Quality Education (SDG 4)  
 > **Target internal pengumpulan:** malam 29 November 2026  
@@ -74,9 +78,9 @@ Satu alur **Periksa → Pahami → Perbaiki → Uji** untuk mengubah visual pemb
 | FR-06 | Konfirmasi dan koreksi hasil pemetaan oleh pengguna | 4 + 2 |
 | FR-07 | Penambahan pola kategori dan arsir bertingkat secara deterministik | 3 |
 | FR-08 | Pengaturan jenis/kerapatan pola dan sinkronisasi legenda | 3 + 4 |
-| FR-09 | Uji Terbaca: pertanyaan, kunci jawaban, evaluasi visual sebelum/sesudah otomatis empat mode | 2 |
+| FR-09 | Backend verification tersimpan; bukan bagian UI/alur utama MVP | 2 |
 | FR-10 | Perbandingan hasil asli dan hasil perbaikan, termasuk simulasi CVD | 1 + 4 |
-| FR-11 | Ringkasan audit, perbaikan, serta hasil/status evaluasi empat mode | 4 + 1 + 2 + 3 |
+| FR-11 | Ringkasan kategori berpola, pola aktual, dan warning repair | 4 + 1 + 2 + 3 |
 | FR-12 | Download PNG hasil perbaikan | 3 + 4 |
 | FR-13 | Beranda, contoh siap pakai, panduan dan batasan produk | 4 |
 
@@ -108,43 +112,20 @@ Warna yang merupakan objek pembelajaran itu sendiri (misalnya warna indikator ki
 
 ---
 
-## 4. User journey
+## 4. User journey (revisi produk 30 November 2026)
 
-1. Guru menyiapkan slide geografi yang mengandung peta kepadatan penduduk.
-2. Guru membuka WarnaAjar tanpa login, lalu mengunggah gambar peta lengkap dengan legenda (atau menempel screenshot).
-3. **Periksa:** sistem mengekstrak warna dan otomatis menyiapkan simulasi protan, deutan, tritan, grayscale serta deteksi konflik. Guru tidak memilih tipe CVD siswa.
-4. **Pahami:** AI mengidentifikasi makna warna (misalnya hijau = rendah, kuning = sedang, merah = tinggi), jenis data, dan menjelaskan potensi masalah.
-5. Guru mengonfirmasi atau mengoreksi kategori dan urutan. Jika perlu, gunakan color picker. Validasi satu visual dan 1–4 kategori informasi sebelum repair; jika tidak memenuhi, tampilkan batasan dan hasil analisis saja.
-6. **Perbaiki:** sistem menghasilkan penanda arsir yang semakin rapat untuk tingkat yang semakin tinggi. Legenda mengikuti penanda yang sama. Guru dapat menyesuaikan pola dan melihat preview.
-7. Sistem menghasilkan satu gambar repair normal dan menyiapkan empat pasang preview before/after. Guru dapat memilih mode preview tanpa mengubah target repair.
-8. **Uji:** AI menyiapkan 2–3 soal dan kunci dari sumber normal; guru meninjau kunci. Saat Uji Terbaca dijalankan, sistem otomatis menguji empat mode dengan pertanyaan identik. Guru/siswa tidak mengerjakan soal.
-9. Accessibility Report menampilkan konflik awal, cakupan pola, warning, dan hasil/status masing-masing mode.
-10. Guru mengunduh satu PNG repair normal; download valid tetap tersedia jika evaluasi dilewati/gagal.
-
-Siswa memakai materi hasil perbaikan tanpa harus membuka aplikasi.
+1. **Pilih Gambar:** guru/dosen mengunggah satu PNG/JPEG atau memakai salah satu tiga contoh lokal. Decode dan ekstraksi berjalan lokal.
+2. **Periksa & Konfirmasi:** preview/simulasi, picker, dan analisis semantic opsional. Happy path analyze hanya satu call; jalur manual tanpa model tetap tersedia.
+3. Kategori informasi menjadi daftar utama setelah AI. Warna lain berada di bagian tertutup tetapi tetap dapat dipilih. Seluruh swatch tetap dikirim ke engine untuk perlindungan teks/latar.
+4. Nama included wajib; excluded tidak wajib. Konfirmasi satu visual, 1-4 kategori, jenis kategori, serta urutan ordinal. Jumlah batang/bulan tidak menentukan jumlah kategori.
+5. **Beri Pola:** rekomendasi dan editor existing. Konfigurasi invalid memblokir hasil; perubahan draft/mapping membatalkan repair lama. Guard multi-grafik bertahan lintas tahap dan menginvalidasi hasil.
+6. **Preview & Download:** perbandingan Normal/Protan/Deutan/Tritan/Grayscale, ringkasan appliedColorIds/pola aktual, warning, edit kembali, reset, dan export PNG normal terbaru.
+7. Tidak ada soal, kunci, skor AI, CTA atau request verification pada UI utama. Backend verification tetap disimpan dan diuji terpisah.
+8. Transisi maju/mundur mengatur scroll dan fokus judul di bawah sticky header. Input/pola/preview dalam tahap tidak mereset scroll.
 
 ### 4.1 Alur sistem
 
-```mermaid
-flowchart TD
-    A[Upload satu visual] --> B[Ekstraksi warna dan empat simulasi]
-    B --> C[Deteksi konflik dan AI semantic analysis]
-    C --> D[Konfirmasi dan koreksi guru]
-    D --> E{Satu visual dan 1-4 kategori valid?}
-    E -->|Tidak| X[Analisis dan warning batas MVP]
-    E -->|Ya| F[Repair normal dengan pola]
-    F --> G[Custom pattern dan 4 pasang preview]
-    G -->|Ubah pola| F
-    D -->|Koreksi warna| B
-    G --> H[AI prepare soal dan kunci dari sumber]
-    H --> I[Guru review kunci]
-    I --> J[Evaluate otomatis 4 mode]
-    J --> K[Report per mode]
-    K --> L[Download satu PNG normal]
-    G -->|Download tanpa uji| L
-```
-
----
+`Pilih Gambar -> Periksa & Konfirmasi -> Beri Pola -> Preview & Download`
 
 ## 5. Functional requirements dan acceptance criteria
 
@@ -228,17 +209,11 @@ flowchart TD
 
 **Acceptance:** mengganti pola memperbarui preview tanpa mengubah gambar asli; legenda mengikuti konfigurasi; reset memulihkan konfigurasi awal; perubahan pola membatalkan hasil Uji Terbaca sebelumnya.
 
-### FR-09 — Uji Terbaca
+### FR-09 - Verification tersimpan di luar alur utama
 
-- AI membuat 2–3 pertanyaan terkait informasi yang benar-benar bergantung pada warna/legenda dari gambar asli, beserta kunci jawaban. Jangan membuat pertanyaan yang membutuhkan pengetahuan di luar visual.
-- Kunci berasal dari gambar asli/mapping terkonfirmasi; pengguna dapat meninjau kebenaran kunci. Jika kunci tidak dapat dipastikan, tandai hasil sebagai belum valid.
-- Siapkan satu set 2–3 pertanyaan dari sumber normal dan mapping terkonfirmasi. Guru meninjau/mengoreksi pertanyaan dan kunci sebelum uji. Ketika guru menjalankan Uji Terbaca, sistem otomatis mengevaluasi keempat mode (`protan`, `deutan`, `tritan`, `grayscale`) menggunakan set yang sama, termasuk ketika tidak ada konflik terdeteksi. Before dan after pada setiap mode memakai simulasi identik dan skala sebanding. Tidak perlu memilih target CVD. Uji bersifat opsional untuk download, tetapi dukungan seluruh mode wajib tersedia pada MVP.
-- Satu E2E lengkap yang berhasil tanpa retry memakai 10 panggilan AI: 1 analyze + 1 prepare + 8 penjawaban (2 per mode). Orkestrasi empat evaluate di client, satu mode per request, disarankan berurutan untuk mengurangi risiko rate limit. Setiap mode punya status pending/running/success/error dan hasil sendiri. Retry eksplisit hanya pada mode gagal; keberhasilan mode lain tidak dihapus. Jangan tampilkan kegagalan sebagai skor nol. Jika sumber/mapping/pola/kunci berubah, abaikan/batalkan hasil kedaluwarsa.
-- Pisahkan pembuatan kunci dari panggilan penjawaban; jangan sertakan kunci, mapping internal atau jawaban sebelumnya pada prompt penjawaban. Jangan memberi informasi tambahan dari luar gambar yang sedang diuji. Bandingkan jawaban terhadap kunci di server dengan normalisasi sederhana (Unicode, whitespace, kapitalisasi; pertahankan angka, satuan, dan operator bermakna). Exact match setelah normalisasi = correct; jawaban berbeda = incorrect; null/tidak dapat ditentukan = uncertain. Tidak ada panggilan AI penilai tambahan; keterbatasan sinonim dicatat.
-- Tampilkan jawaban, status benar/salah/tidak dapat ditentukan, jumlah benar dari jumlah pertanyaan yang valid, mode simulasi dan keterbatasan.
-- Tidak ada target peningkatan wajib pada setiap gambar. Hasil yang tidak membaik tetap harus ditampilkan. Uji Terbaca merupakan heuristik AI, bukan hasil pengujian terhadap siswa CVD.
+Backend prepare/evaluate, prompt, scoring, schemas, shared types dan POST /api/verify tetap dipertahankan untuk pengembangan berikutnya. Seluruh UI verification disembunyikan, termasuk menu advanced, soal/kunci, tombol evaluasi, skor, dan report berbasis AI. Tidak ada pemanggilan prepare/evaluate otomatis.
 
-**Acceptance:** pertanyaan dan mode identik pada dua versi; kunci tidak dikirim ke penjawab; jumlah benar dihitung dari hasil nyata; respons gagal atau tidak pasti tidak dihitung benar; perubahan gambar/pola membuat hasil uji lama kedaluwarsa.
+**Acceptance:** alur utama dengan AI memakai satu analyze dan nol verify; jalur manual memakai nol call. Backend verification diuji terpisah menggunakan mock, termasuk blind DTO, empat mode, scoring, error dan retry eksplisit.
 
 ### FR-10 — Before/After Comparison
 
@@ -248,20 +223,18 @@ flowchart TD
 
 **Acceptance:** perbandingan memakai versi sumber dan hasil terbaru dengan mode identik; slider atau tombol dapat digunakan dengan keyboard; perbandingan tidak mengganti gambar sumber.
 
-### FR-11 — Accessibility Report (on-screen)
+### FR-11 - Ringkasan adaptasi aktual
 
-- Ringkas mode CVD yang memiliki potensi konflik, pasangan warna, jumlah kategori dengan pola, kategori/area yang belum ditangani, serta hasil Uji Terbaca untuk masing-masing empat mode. Tampilkan status pending/running/success/error per mode; hasil mode sukses tetap tersedia bila mode lain gagal.
-- Bedakan konflik warna mentah dari konflik yang **telah diberikan penanda tambahan**. Penambahan pola tidak otomatis menghilangkan kemiripan warna/ΔE.
-- Jangan menghasilkan satu skor aksesibilitas absolut yang tidak memiliki definisi; jangan menampilkan angka simulasi sebagai hasil nyata. Status perbaikan hanya berdasarkan kondisi yang benar-benar diperiksa sistem.
+Tampilkan preview sebelum/sesudah, kategori dan konfigurasi pola, jumlah kategori applied berdasarkan RepairResult.appliedColorIds, serta seluruh warning repair. Kategori yang belum diterapkan harus disebutkan. Jangan membuat accessibility score atau klaim peningkatan keterbacaan manusia. Konflik warna tidak diklaim hilang karena pola.
 
-**Acceptance:** ringkasan menggunakan data sesi terbaru; jika belum diuji tampilkan status belum diuji, bukan 0 atau 100% palsu; jika tidak ada perubahan warna maka metrik ΔE tidak diklaim meningkat hanya karena pola ditambahkan.
+**Acceptance:** ringkasan dan export memakai hasil terbaru; tidak ada report atau skor verification pada UI utama.
 
 ### FR-12 — Export PNG
 
 - Unduh gambar hasil perbaikan mode normal dengan warna asli + pola. Mode simulasi hanya untuk preview/uji, bukan output default.
 - Nama file yang mudah dikenali, misalnya `peta-warnaajar.png`.
 - Output dari Canvas dengan dimensi sumber yang diterima, tanpa watermark, layout UI, atau panel laporan.
-- Pengguna dapat mengunduh hasil meski Uji Terbaca gagal dijalankan, dengan status bahwa hasil belum diverifikasi oleh AI; jangan menandainya lulus.
+- Download tidak memerlukan verification. Export selalu repair normal terbaru, bukan simulasi atau screenshot; tidak menampilkan status lulus/belum diuji.
 
 **Acceptance:** file PNG valid dapat dibuka dan digunakan dalam slide; legenda, pola, dan gambar sesuai preview normal; gambar asli tetap tersedia; kegagalan export menampilkan pesan.
 
@@ -282,10 +255,10 @@ Gunakan wizard atau panel berurutan sederhana. Tidak perlu dashboard administras
 | Tampilan | Isi minimum |
 |---|---|
 | Beranda | Value proposition, contoh before/after, CTA. |
-| Periksa | Input, preview, pemilih simulasi, daftar konflik, color picker. |
-| Pahami | Analisis AI, makna warna, penjelasan, form konfirmasi. |
-| Perbaiki | Preview gambar, pengaturan pola, perbandingan. |
-| Uji & Hasil | Pertanyaan dan jawaban, ringkasan, download PNG. |
+| Pilih Gambar | Input, tiga contoh kompatibel, preview sumber dan batas file. |
+| Periksa & Konfirmasi | Simulasi, konflik kategori, picker, AI opsional, form konfirmasi dan guard multi-grafik. |
+| Beri Pola | Preview gambar, pengaturan pola/kerapatan, warning, reset dan perbandingan. |
+| Preview & Download | Perbandingan lima mode, kategori/pola aktual, warning, edit kembali, reset dan download PNG normal. |
 | Panduan | Cara pakai dan batasan. |
 
 Semua tahap wajib memiliki state loading, error, empty/unsupported, dan success yang relevan. Jangan menggunakan warna saja untuk status: sertakan ikon dan teks. Kontrol utama bisa dioperasikan dengan keyboard, punya accessible name dan focus indicator. Teks normal menargetkan kontras WCAG AA (4.5:1; teks besar 3:1). Gunakan responsivitas yang wajar; tidak perlu desain mobile native.

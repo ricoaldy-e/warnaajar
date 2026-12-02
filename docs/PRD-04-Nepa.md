@@ -1,5 +1,8 @@
 # WarnaAjar — PRD Modul 4: Frontend, UI/UX & System Integration
 
+> **Revisi produk aktif - 30 November 2026:** Pilih Gambar -> Periksa & Konfirmasi -> Beri Pola -> Preview & Download. Uji Terbaca tidak tersedia pada UI utama, menu tambahan, atau CTA. Backend verification, scoring, schemas, types, API dan test-nya dipertahankan untuk pengembangan berikutnya. Happy path: satu analyze, nol verify; manual: nol call. Ketentuan UI verification di bagian baseline/historis berikut digantikan keputusan ini; bentuk kontrak teknis tetap. Lihat [laporan implementasi](Post-Integration-Improvement-Report.md).
+
+
 > **Owner:** Nepa  
 > **Versi:** 1.1 · turunan Master PRD v1.1 (27 November 2026)  
 > **Tahap:** Seluruh alur pengguna dan integrasi  
@@ -20,7 +23,7 @@ WarnaAjar membantu pembuat materi menambahkan penanda nonwarna pada visual eduka
 | FR-04 | Interaksi color picker menggunakan helper Icul. |
 | FR-05/06 | Tampilan semantic analysis dan form konfirmasi mapping. |
 | FR-08 | UI editor pola, re-render/reset lewat engine Rico. |
-| FR-09 | UI review pertanyaan/kunci, orchestration prepare/evaluate otomatis empat mode, status/error per mode. |
+| FR-09 | Tidak ada UI verification pada alur utama; backend dan coverage dipertahankan. |
 | FR-10/11 | Before/after dan ringkasan aksesibilitas. |
 | FR-12/13 | UI download, landing, contoh, panduan. |
 | Integrasi | State, error/loading, invalidation, Playwright, build/deploy dengan izin. |
@@ -49,13 +52,12 @@ Bagian berikut mengikuti FR Master PRD secara langsung. Untuk FR-01/04/05/08/09/
 - Label jelas mengenai versi gambar dan mode simulasi; akses keyboard tersedia.
 
 **Acceptance:** perbandingan memakai versi sumber dan hasil terbaru dengan mode identik; slider atau tombol dapat digunakan dengan keyboard; perbandingan tidak mengganti gambar sumber.
-### FR-11 — Accessibility Report (on-screen)
+### FR-11 - Ringkasan adaptasi
 
-- Ringkas mode CVD yang memiliki potensi konflik, pasangan warna, jumlah kategori dengan pola, kategori/area yang belum ditangani, serta hasil Uji Terbaca untuk masing-masing empat mode. Tampilkan status pending/running/success/error per mode; hasil mode sukses tetap tersedia bila mode lain gagal.
-- Bedakan konflik warna mentah dari konflik yang **telah diberikan penanda tambahan**. Penambahan pola tidak otomatis menghilangkan kemiripan warna/ΔE.
-- Jangan menghasilkan satu skor aksesibilitas absolut yang tidak memiliki definisi; jangan menampilkan angka simulasi sebagai hasil nyata. Status perbaikan hanya berdasarkan kondisi yang benar-benar diperiksa sistem.
+Preview Normal dan empat simulasi, kategori/pola yang benar-benar applied, kategori belum diterapkan, dan warning engine. Tidak ada skor AI/accessibility score. Sediakan download normal terbaru, kembali edit, dan mulai ulang.
 
-**Acceptance:** ringkasan menggunakan data sesi terbaru; jika belum diuji tampilkan status belum diuji, bukan 0 atau 100% palsu; jika tidak ada perubahan warna maka metrik ΔE tidak diklaim meningkat hanya karena pola ditambahkan.
+**Acceptance:** jumlah kategori dari appliedColorIds, warning jujur, tanpa request verification.
+
 ### FR-13 — Landing, Examples & Guide
 
 - Beranda menampilkan penjelasan singkat, contoh sebelum/sesudah, dan CTA Coba Sekarang.
@@ -94,16 +96,16 @@ Gunakan shared types Master PRD §8 tanpa duplikasi. `multipart/form-data` ke ro
 
 Abaikan/batalkan respons async lama jika sumber atau revisi berubah. Tidak perlu state machine atau event bus; gunakan state sesi minimal. Jangan menampilkan hasil lama sebagai hasil terbaru.
 
-## 5. Urutan implementasi yang disarankan
+## 5. Alur implementasi aktif
 
-1. Buat layout/landing dan flow wizard sederhana: Periksa → Pahami → Perbaiki → Uji & Hasil. Buat contoh buatan tim melalui pipeline asli. Tidak perlu satu route per tahap.
-2. Integrasikan upload/drag-drop/paste, validasi/decode Icul, preview empat mode yang disiapkan otomatis dan daftar konflik/picker. Pemilih mode hanya untuk preview. Tangani perubahan input dan loading/error.
-3. Berikan pemberitahuan bahwa gambar untuk AI dikirim ke CosmosIn melalui server sebelum analisis. Panggil analyze, tampilkan mapping/penjelasan/warning; form konfirmasi label, included, dataType/urutan. Jangan melanjutkan otomatis jika mapping invalid. Periksa satu visual dan 1–4 kategori informasi (termasuk melalui konfirmasi guru); tampilkan warning dan jangan menjalankan repair bila di luar cakupan. Tidak perlu membuat detector multi-chart.
-4. Hubungkan engine Rico. Tampilkan rekomendasi pola, custom pattern, spacing, reset, warning, before/after. Gunakan mode simulasi yang sama untuk kedua sisi dan hasil repair terbaru.
-5. Orkestrasi verify: prepare sekali dari gambar asli dan mapping; guru meninjau pertanyaan/kunci. Saat tombol Uji Terbaca dijalankan, buat before/after pada mode identik untuk masing-masing empat mode dan panggil evaluate per mode. Satu E2E lengkap yang berhasil tanpa retry memakai 10 panggilan AI: 1 analyze + 1 prepare + 8 penjawaban (2 per mode). Orkestrasi empat evaluate di client, satu mode per request, disarankan berurutan untuk mengurangi risiko rate limit. Setiap mode punya status pending/running/success/error dan hasil sendiri. Retry eksplisit hanya pada mode gagal; keberhasilan mode lain tidak dihapus. Jangan tampilkan kegagalan sebagai skor nol. Jika sumber/mapping/pola/kunci berubah, abaikan/batalkan hasil kedaluwarsa.
-6. Buat laporan: konflik warna mentah, kategori dengan penanda, kategori belum ditangani, status Uji Terbaca beserta jawaban/mode/warning untuk empat mode. Bedakan status belum diuji/gagal dari angka nol. Jangan menampilkan skor aksesibilitas absolut.
-7. Hubungkan download PNG normal dari Rico. Uji Terbaca gagal tidak menghalangi download repair valid; tampilkan belum diverifikasi.
-8. Tambahkan panduan dan aksesibilitas UI, uji E2E, smoke dengan CosmosIn asli, build dan deployment Vercel jika sudah diizinkan. Jangan memulai P1 sebelum P0 stabil.
+1. Empat tahap: Pilih Gambar -> Periksa & Konfirmasi -> Beri Pola -> Preview & Download.
+2. Ketiga contoh lokal berlegenda terbaca melewati pipeline upload asli. Contoh lima kategori hanya fixture negatif, bukan contoh utama.
+3. Analisis AI satu call opsional. Tampilkan kategori included dan warna lain collapsible; jangan menghapus swatch internal. Picker/manual tetap tersedia.
+4. Nama included wajib, excluded boleh kosong; validasi 1-4 kategori dan ordinal. Jenis tanpa tingkatan menggunakan pola berbeda; jenis bertingkat satu keluarga dengan kerapatan berbeda.
+5. Guard beberapa grafik independen bertahan selama sumber sama, reset saat sumber/reset. Draft atau guard berubah menginvalidasi mapping/repair dan blok semua navigasi hilir.
+6. Scroll/fokus judul pada perubahan tahap, bukan perubahan input/preview/pola. Dukungan keyboard dan mobile wajib.
+7. Hasil memakai BeforeAfterComparison dan export normal engine; tampilkan appliedColorIds dan warning aktual. Tidak menampilkan soal/kunci/skor/report verification atau CTA menuju fitur itu.
+8. Uji UI memakai mock, satu analyze dan nol verify pada happy path; verification backend tetap diuji terpisah. Tanpa paid requests atau deploy tanpa izin.
 
 ## 6. Batasan modul (jangan dikerjakan)
 
@@ -114,7 +116,7 @@ Abaikan/batalkan respons async lama jika sumber atau revisi berubah. Tidak perlu
 
 ## 7. Testing dan acceptance checklist
 
-E2E tambahan: 2 kategori custom pattern bebas dari empat pilihan, 4 kategori valid, 5+ kategori/multi-chart blok repair dengan warning; simulasi empat mode otomatis tanpa pilih target, empat evaluate dengan satu set pertanyaan, satu mode gagal dan retry tanpa merusak hasil lain; perubahan pola reset semua hasil; download normal tanpa uji tetap tersedia.
+E2E tambahan: 2 kategori custom pattern bebas dari empat pilihan, 4 kategori valid, 5+ kategori/multi-chart blok repair dengan warning; simulasi empat mode otomatis tanpa pilih target, nol request verify pada alur utama; backend empat mode/error/retry diuji terpisah; perubahan pola reset semua hasil; download normal tanpa uji tetap tersedia.
 
 | Test | Lulus jika |
 |---|---|

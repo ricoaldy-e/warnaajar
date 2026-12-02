@@ -37,6 +37,7 @@ export function GuideSection() {
         title="Panduan singkat"
         subtitle="Yang perlu diketahui sebelum memakai WarnaAjar."
       />
+      <p className="max-w-3xl text-sm text-muted-foreground">Untuk guru dan dosen yang menyiapkan materi bagi siswa dan mahasiswa. Pilih Gambar → Periksa &amp; Konfirmasi → Beri Pola → Preview &amp; Download. Anda dapat memakai analisis AI atau mengisi kategori secara manual.</p>
 
       <div className="grid gap-5 md:grid-cols-2">
         <div className={cn(CARD, 'border-border/80 bg-card hover:border-foreground hover:bg-foreground hover:shadow-foreground/25')}>

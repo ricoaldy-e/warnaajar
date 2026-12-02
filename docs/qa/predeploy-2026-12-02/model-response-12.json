@@ -1,0 +1,41 @@
+{
+  "visualType": "bar",
+  "dataType": "categorical",
+  "categories": [
+    {
+      "colorId": "c3",
+      "label": "Apel",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "diagonal"
+    },
+    {
+      "colorId": "c2",
+      "label": "Jeruk",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "dots"
+    },
+    {
+      "colorId": "c1",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    },
+    {
+      "colorId": "c4",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    }
+  ],
+  "explanation": "Gambar ini adalah diagram batang dua kategori, yaitu Apel (batang hijau, colorId c3) dan Jeruk (batang merah, colorId c2). Kategorinya tidak berjenjang, sehingga jenis datanya categorical dan urutannya dibiarkan kosong. Menurut data konflik dari Modul 1, pasangan c2 dan c3 memiliki potensi hambatan pada simulasi deutan (deltaE 3,485321098288143). Artinya, sebagian pembaca dengan buta warna jenis tersebut mungkin sulit membedakan batang Apel dan Jeruk hanya dari warna. Karena itu, tiap kategori disarankan memakai pola berbeda (diagonal untuk Apel, dots untuk Jeruk) agar dapat dibedakan tanpa mengandalkan warna saja. Warna putih (c1) adalah latar dan warna gelap (c4) adalah teks, jadi keduanya tidak dihitung sebagai kategori informasi. Simulasi CVD hanya pendekatan, bukan cerminan pasti penglihatan setiap orang; hasil ini juga masih usulan AI yang perlu Anda periksa sendiri.",
+  "warnings": [
+    "Ada konflik warna antara c2 (Jeruk) dan c3 (Apel) pada simulasi deutan; mohon tinjau apakah kedua batang masih dapat dibedakan.",
+    "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; gambar ini berisi dua kategori sehingga masih sesuai batas, tetapi tetap periksa hasilnya.",
+    "Hasil ini usulan AI: wajib dikonfirmasi label, included, jenis data, dan urutan sebelum repair.",
+    "Pola yang disarankan hanya membantu pembedaan; tidak menjamin keterbacaan bagi semua pembaca dan bukan pengganti konfirmasi guru."
+  ]
+}

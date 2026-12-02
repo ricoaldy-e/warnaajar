@@ -1,0 +1,97 @@
+{
+  "requests": [
+    "/api/analyze"
+  ],
+  "calls": [
+    {
+      "operation": "analyze",
+      "metadata": {
+        "analysis": {
+          "colors": [
+            {
+              "id": "c1",
+              "hex": "#FFFFFF"
+            },
+            {
+              "id": "c2",
+              "hex": "#45934F"
+            },
+            {
+              "id": "c3",
+              "hex": "#4169E1"
+            },
+            {
+              "id": "c4",
+              "hex": "#CD4949"
+            },
+            {
+              "id": "c5",
+              "hex": "#D1D5DB"
+            },
+            {
+              "id": "c6",
+              "hex": "#1E293B"
+            },
+            {
+              "id": "c7",
+              "hex": "#384252"
+            }
+          ],
+          "conflicts": [
+            {
+              "colorAId": "c1",
+              "colorBId": "c5",
+              "mode": "protan",
+              "deltaE": 9.495954825237941
+            },
+            {
+              "colorAId": "c6",
+              "colorBId": "c7",
+              "mode": "protan",
+              "deltaE": 8.236494727632502
+            },
+            {
+              "colorAId": "c1",
+              "colorBId": "c5",
+              "mode": "deutan",
+              "deltaE": 9.856817660296617
+            },
+            {
+              "colorAId": "c2",
+              "colorBId": "c4",
+              "mode": "deutan",
+              "deltaE": 3.732984903474485
+            },
+            {
+              "colorAId": "c6",
+              "colorBId": "c7",
+              "mode": "deutan",
+              "deltaE": 8.186083057089009
+            },
+            {
+              "colorAId": "c1",
+              "colorBId": "c5",
+              "mode": "tritan",
+              "deltaE": 9.66280146520443
+            },
+            {
+              "colorAId": "c6",
+              "colorBId": "c7",
+              "mode": "tritan",
+              "deltaE": 8.032943222189372
+            }
+          ],
+          "threshold": 10
+        }
+      },
+      "images": [
+        "8f44c07fdf536fea7cc2806d8f399c5ec83c9d380b7650a563de66162173e756"
+      ],
+      "model": "deepseek-v4.1-flash",
+      "max_tokens": 2048,
+      "strict": true,
+      "keyLeaked": false
+    }
+  ],
+  "held": 0
+}

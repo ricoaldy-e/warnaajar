@@ -40,11 +40,13 @@ import { cn } from 'cn';
 
 interface StepPeriksaProps {
   onNext: () => void;
+  inspectionOnly?: boolean;
+  informationIds?: string[];
 }
 
 const FILE_INPUT_ID = 'periksa-file-input';
 
-export function StepPeriksa({ onNext }: StepPeriksaProps) {
+export function StepPeriksa({ onNext, inspectionOnly = false, informationIds }: StepPeriksaProps) {
   const sourceImage = useSessionStore((s) => s.sourceImage);
   const colorAnalysis = useSessionStore((s) => s.colorAnalysis);
   const previewMode = useSessionStore((s) => s.previewMode);
@@ -239,7 +241,7 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
       <div className="mx-auto max-w-4xl space-y-6">
         <StepHeader
           icon={ScanEye}
-          title="Unggah visual pembelajaran"
+          title="Pilih Gambar"
           subtitle="Grafik, peta, atau tabel berwarna. Satu gambar per sesi."
         />
 
@@ -327,7 +329,24 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
   }
 
   // ── Sudah ada gambar: preview + panel warna ───────────────────────
-  const conflictCount = colorAnalysis.conflicts.length;
+  const conflicts = colorAnalysis.conflicts.filter((c) => !informationIds ||
+    (informationIds.includes(c.colorAId) && informationIds.includes(c.colorBId)));
+  const conflictCount = conflicts.length;
+
+  if (!inspectionOnly) return (
+    <div className="space-y-6" {...dragHandlers}>
+      <StepHeader icon={ScanEye} title="Pilih Gambar" subtitle={`${sourceImage.name} · ${sourceImage.image.width}×${sourceImage.image.height} px`} />
+      <Card className="p-4 sm:p-6">
+        <ImageDataCanvas image={sourceImage.image} alt={`Gambar sumber ${sourceImage.name}`} maxHeight={520} className="mx-auto" />
+        <p className="mt-4 text-sm text-muted-foreground">PNG/JPEG maksimal 5 MiB, sisi terpanjang 4096 px. Satu visual dengan 1–4 kategori informasi; jumlah batang boleh lebih banyak.</p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <label htmlFor={FILE_INPUT_ID} className="cursor-pointer rounded-lg border border-input px-4 py-2 text-sm font-medium has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50">Ganti gambar{fileInput}</label>
+          <Button onClick={onNext}>Lanjut: Periksa &amp; Konfirmasi<ArrowRight className="size-4" aria-hidden="true" /></Button>
+        </div>
+      </Card>
+      {errorAlert}
+    </div>
+  );
 
   return (
     <div {...dragHandlers} className="relative space-y-6">
@@ -339,7 +358,8 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
 
       <StepHeader
         icon={ScanEye}
-        title="Periksa warna"
+        title="Pemeriksaan warna"
+        headingLevel="h2"
         subtitle={
           <>
             <span className="font-medium text-foreground">{sourceImage.name}</span> ·{' '}
@@ -396,7 +416,7 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
             </Button>
           </div>
 
-          <div className="flex min-h-[420px] items-center justify-center bg-muted/40 p-4 sm:p-6">
+          <div className="flex min-h-[240px] items-center justify-center bg-muted/40 p-4 sm:min-h-[420px] sm:p-6">
             <ImageDataCanvas
               image={pickerActive ? sourceImage.image : previewImage}
               alt={`Preview ${sourceImage.name} mode ${previewMode}`}
@@ -418,7 +438,8 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
 
         {/* Panel warna */}
         <div className="space-y-6 lg:col-span-4">
-          <Card className="p-5">
+          <details className="rounded-2xl border border-border bg-card p-5">
+            <summary className="cursor-pointer text-sm font-medium">Semua kandidat warna ({colorAnalysis.colors.length})</summary>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-semibold">Warna terdeteksi</h2>
               <Badge variant="secondary">{colorAnalysis.colors.length}</Badge>
@@ -445,11 +466,11 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
                 </li>
               ))}
             </ul>
-          </Card>
+          </details>
 
           <Card className="p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="font-semibold">Potensi konflik</h2>
+              <h2 className="font-semibold">{informationIds ? 'Konflik kategori informasi' : 'Potensi konflik kandidat'}</h2>
               {conflictCount === 0 ? (
                 <Badge variant="success">
                   <CheckCircle2 className="size-3" aria-hidden="true" />
@@ -469,7 +490,7 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
               </p>
             ) : (
               <ul className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
-                {colorAnalysis.conflicts.map((conflict, idx) => (
+                {conflicts.map((conflict, idx) => (
                   <li
                     key={`${conflict.colorAId}-${conflict.colorBId}-${conflict.mode}-${idx}`}
                     className="flex items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2 text-xs"
@@ -499,14 +520,10 @@ export function StepPeriksa({ onNext }: StepPeriksaProps) {
               </ul>
             )}
             <p className="mt-3 text-xs text-muted-foreground">
-              Indikator berbasis piksel, bukan diagnosis.
+              Indikator berbasis piksel, bukan diagnosis. Seluruh {colorAnalysis.conflicts.length} temuan mentah tetap disimpan untuk analisis.
             </p>
           </Card>
 
-          <Button size="lg" className="w-full" onClick={onNext}>
-            Lanjut: Pahami
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
         </div>
       </div>
     </div>

@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Jakarta",
+  "result": "PASS pada build produksi lokal; smoke URL hosting masih perlu dilakukan setelah deploy",
+  "checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exitCode": 0
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exitCode": 0
+    },
+    "unit": {
+      "command": "npm test",
+      "exitCode": 0,
+      "filesPassed": 28,
+      "testsPassed": 647
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    "e2e": {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "testsPassed": 23,
+      "lastRun": {
+        "status": "passed",
+        "failedTests": []
+      }
+    },
+    "live": {
+      "mocked": false,
+      "provider": "CosmosIn",
+      "model": "deepseek-v4.1-flash",
+      "passed": 9,
+      "total": 9,
+      "downloadFlows": 8,
+      "unsupportedBlocked": 1,
+      "analyzeLatencyMs": {
+        "min": 4569,
+        "max": 8811
+      },
+      "humanMappingCorrections": 0
+    },
+    "apiValidation": {
+      "passed": 8,
+      "total": 8
+    },
+    "secretCheck": {
+      "scannedClientFiles": 10,
+      "scannedEvidenceFiles": 27,
+      "exposedFiles": []
+    }
+  },
+  "coverage": [
+    "Tiga contoh bawaan, upload PNG/JPEG, diagram batang/kelompok/lingkaran, peta ordinal, tabel dan garis tebal 20 px",
+    "Drag-and-drop serta Ctrl+V memakai clipboard OS asli",
+    "AI asli, konfirmasi mapping, edit pola/kerapatan, reset pola dan mulai ulang",
+    "Normal/Protan/Deutan/Tritan/Hitam-putih, desktop 1280 px dan viewport mobile 390 px",
+    "Delapan unduhan PNG saat preview grayscale: piksel identik dengan hasil normal terbaru, dimensi dan alpha tetap, teks inti tidak berubah",
+    "Lima kategori dan multi-visual ditolak; input rusak/berlebih ditolak; invalidasi draft dan respons async lama diuji",
+    "Alur manual tanpa panggilan AI; error/retry provider; backend verification empat mode, scoring, blind answering dan retry memakai mock",
+    "Route produksi /api/analyze dan /api/verify menolak metode GET, tipe JSON, multipart tidak lengkap, serta body berlebih dengan 405/415/400/413"
+  ],
+  "observations": [
+    "Satu percobaan live awal mengalami connect timeout CosmosIn (HTTP 504). Pengulangan berhasil; tidak ada retry otomatis yang menyembunyikan kegagalan.",
+    "Satu panggilan provider dibatalkan ketika skrip QA dihentikan untuk memperbaiki selector panel warna tertutup. Enam percobaan awal tersimpan terpisah; kegagalan selector adalah kesalahan harness.",
+    "Suite E2E pertama menyelesaikan 22 assertion tetapi teardown proses di sandbox menggantung. Pengulangan dengan izin proses menghasilkan 23 passed (1.3m), exit code 0.",
+    "Build awal gagal mengunduh Google Fonts di sandbox jaringan; build dengan akses jaringan lulus.",
+    "JPEG menggeser RGB swatch. Pemeriksaan JPEG memakai swatch hasil ekstraksi terdekat; 642 piksel berubah berada di variasi warna kompresi, sehingga tidak diklaim sebagai nol perubahan di luar hex persis."
+  ],
+  "limitations": [
+    "Belum menguji URL hosting, environment variable hosting, domain/TLS atau batas runtime hosting. Tidak melakukan deploy.",
+    "Browser Chrome saja; mobile adalah viewport emulasi, bukan perangkat fisik.",
+    "Backend verification tidak diuji dengan panggilan AI asli pada sesi ini karena tidak termasuk UI aktif; coverage otomatis dan validasi HTTP tetap lulus.",
+    "Garis tipis, foto, gradien, legenda mini dan variasi di luar fixture tidak memperoleh jaminan dukungan.",
+    "Tidak melakukan commit, push, merge, perubahan secret, penambahan dependency atau perubahan kode produk."
+  ],
+  "filesAdded": [
+    "scripts/predeploy-live.mjs",
+    "tests/e2e/input-methods.spec.ts",
+    "docs/qa/predeploy-2026-12-02/"
+  ],
+  "providerAttempts": {
+    "started": 16,
+    "http200": 14,
+    "networkTimeouts": 1,
+    "qaCancelled": 1
+  },
+  "completedAt": "2026-12-02T07:28:56.234Z"
+}

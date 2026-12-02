@@ -1,0 +1,69 @@
+{
+  "visualType": "bar",
+  "dataType": "categorical",
+  "categories": [
+    {
+      "colorId": "c3",
+      "label": "Apel",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "diagonal"
+    },
+    {
+      "colorId": "c5",
+      "label": "Jeruk",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "dots"
+    },
+    {
+      "colorId": "c2",
+      "label": "Anggur",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "horizontal"
+    },
+    {
+      "colorId": "c4",
+      "label": "Pisang",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "crosshatch"
+    },
+    {
+      "colorId": "c1",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    },
+    {
+      "colorId": "c6",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    },
+    {
+      "colorId": "c7",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    },
+    {
+      "colorId": "c8",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    }
+  ],
+  "explanation": "Gambar ini adalah diagram batang 'Hasil panen kebun sekolah' dengan empat kategori buah pada legenda: Apel (batang hijau, c3), Jeruk (batang merah, c5), Anggur (batang biru, c2), dan Pisang (batang kuning, c4). Keempat kategori tidak memiliki tingkatan intrinsik, sehingga jenis datanya kategorikal dan seluruh nilai urutan dibiarkan kosong. Warna putih (c1), teks gelap (c6), garis kisi abu-abu (c7), dan teks judul (c8) hanya berfungsi sebagai latar, teks, atau garis bantu sehingga tidak perlu diberi pola. Berdasarkan data konflik Modul 1, pasangan Apel (c3) dan Jeruk (c5) memiliki jarak warna yang kecil pada simulasi deutan, sehingga kedua batang ini berpotensi sulit dibedakan oleh sebagian pembaca dengan buta warna. Karena itu, untuk keempat kategori disarankan pola yang berbeda (diagonal, dots, horizontal, crosshatch) agar perbedaan tidak hanya bergantung pada warna. Perlu diingat bahwa simulasi CVD hanyalah pendekatan dan pola tidak menjamin keterbacaan bagi setiap orang. Hasil ini masih usulan AI: mohon periksa dan konfirmasi label, kategori yang disertakan, jenis data, serta urutan sebelum dilakukan perbaikan.",
+  "warnings": [
+    "Pasangan warna Apel (c3) dan Jeruk (c5) memiliki konflik pada simulasi deutan menurut data Modul 1; mohon tinjau apakah pola pembeda perlu diterapkan pada kedua kategori ini.",
+    "Legenda hanya tersedia untuk empat kategori buah; pastikan label Apel, Jeruk, Anggur, dan Pisang sudah sesuai dengan gambar sebelum repair.",
+    "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; gambar ini berisi satu diagram batang dengan empat kategori sehingga masih dalam batas, tetapi tetap perlu konfirmasi pengguna.",
+    "Hasil ini adalah usulan AI dan belum dikonfirmasi; pengguna wajib memverifikasi label, included, jenis data, dan urutan sebelum melakukan repair."
+  ]
+}

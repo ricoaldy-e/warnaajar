@@ -46,7 +46,7 @@ function DemoChart({ patterned }: { patterned: boolean }) {
 const STEPS = [
   { icon: ScanEye, title: 'Periksa', text: 'Lihat simulasi 4 mode penglihatan warna.' },
   { icon: Layers, title: 'Perbaiki', text: 'Tambah pola tanpa mengubah warna asli.' },
-  { icon: Download, title: 'Unduh', text: 'Uji keterbacaan, lalu unduh PNG.' },
+  { icon: Download, title: 'Unduh', text: 'Periksa preview, lalu unduh PNG berwarna asli dengan pola.' },
 ] as const;
 
 export function LandingSection({
@@ -64,8 +64,8 @@ export function LandingSection({
               <span className="text-brand-gold">tanpa bergantung warna.</span>
             </h1>
             <p className="max-w-lg text-lg text-muted-foreground">
-              Tambahkan pola pembeda pada grafik, peta, dan tabel agar siswa dengan buta warna
-              tetap bisa membacanya.
+              Bantu guru dan dosen menambahkan pola pembeda pada grafik, peta, dan tabel
+              untuk mendukung siswa dan mahasiswa dengan buta warna.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" onClick={onStartWorkspace}>

@@ -59,11 +59,13 @@ export function StepHeader({
   title,
   subtitle,
   actions,
+  headingLevel: Heading = 'h1',
 }: {
   icon?: LucideIcon;
   title: string;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  headingLevel?: 'h1' | 'h2';
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -74,7 +76,7 @@ export function StepHeader({
           </span>
         )}
         <div>
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
+          <Heading tabIndex={-1} className="text-xl font-bold tracking-tight outline-none sm:text-2xl">{title}</Heading>
           {subtitle && (
             <p className="text-sm text-muted-foreground">{subtitle}</p>
           )}

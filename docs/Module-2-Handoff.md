@@ -1,5 +1,8 @@
 # WarnaAjar — Module 2 handoff
 
+> **Revisi produk aktif - 30 November 2026:** Pilih Gambar -> Periksa & Konfirmasi -> Beri Pola -> Preview & Download. Uji Terbaca tidak tersedia pada UI utama, menu tambahan, atau CTA. Backend verification, scoring, schemas, types, API dan test-nya dipertahankan untuk pengembangan berikutnya. Happy path: satu analyze, nol verify; manual: nol call. Ketentuan UI verification di bagian baseline/historis berikut digantikan keputusan ini; bentuk kontrak teknis tetap. Lihat [laporan implementasi](Post-Integration-Improvement-Report.md).
+
+
 Pembaruan 30 November 2026: status terbaru empat modul dan pengujian aplikasi dengan provider
 mock ada di [laporan aplikasi penuh](Full-Application-Integration-Report.md). Pernyataan Icul
 belum tersedia di bawah merupakan kondisi audit historis.

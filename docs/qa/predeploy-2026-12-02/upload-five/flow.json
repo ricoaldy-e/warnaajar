@@ -1,0 +1,88 @@
+{
+  "id": "upload-five",
+  "startedAt": "2026-12-02T07:26:31.106Z",
+  "status": "passed",
+  "requests": [
+    {
+      "path": "/api/analyze",
+      "method": "POST"
+    }
+  ],
+  "errors": [],
+  "corrections": [],
+  "httpStatus": 200,
+  "analyzeMs": 5332,
+  "semantic": {
+    "visualType": "bar",
+    "dataType": "categorical",
+    "categories": [
+      {
+        "colorId": "c6",
+        "label": "Apel",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "diagonal"
+      },
+      {
+        "colorId": "c5",
+        "label": "Jeruk",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "dots"
+      },
+      {
+        "colorId": "c4",
+        "label": "Anggur",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "horizontal"
+      },
+      {
+        "colorId": "c3",
+        "label": "Pisang",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "crosshatch"
+      },
+      {
+        "colorId": "c2",
+        "label": "Manggis",
+        "included": true,
+        "order": null
+      },
+      {
+        "colorId": "c1",
+        "label": null,
+        "included": false,
+        "order": null
+      },
+      {
+        "colorId": "c7",
+        "label": null,
+        "included": false,
+        "order": null
+      },
+      {
+        "colorId": "c8",
+        "label": null,
+        "included": false,
+        "order": null
+      }
+    ],
+    "explanation": "Gambar ini adalah diagram batang dengan lima batang berwarna yang sesuai dengan legenda kategori buah: Apel (hijau), Jeruk (merah), Anggur (biru), Pisang (kuning), dan Manggis (ungu). Karena kategori buah tidak memiliki tingkatan alami, jenis datanya kategorikal dan semua urutan dibiarkan kosong. Warna putih, biru gelap, dan abu-abu gelap tidak dipakai sebagai pembawa data (hanya latar dan teks judul), sehingga tidak disertakan. Modul 1 mencatat potensi konflik warna antara Jeruk (c5) dan Apel (c6), serta antara Anggur (c4) dan Manggis (c2) pada simulasi buta warna. Karena itu, kategori-kategori tersebut sebaiknya diberi pola pembeda; pola yang disarankan hanya usulan awal dan penggambaran akhir ditentukan oleh engine repair. Hasil ini masih usulan AI dan perlu Ibu/Bapak periksa kembali sebelum repair.",
+    "warnings": [
+      "Terdapat lima kategori informasi, sedangkan repair otomatis MVP hanya mendukung 1–4 kategori per visual. Kategori Manggis (c2) belum mendapat saran pola dan mungkin perlu penanganan khusus atau pembagian visual.",
+      "Modul 1 mencatat konflik warna antara c5 (Jeruk) dan c6 (Apel) serta antara c2 (Manggis) dan c4 (Anggur) pada simulasi CVD. Mohon tinjau pilihan warna dan pola untuk kategori tersebut.",
+      "Simulasi CVD hanya pendekatan, bukan jaminan bahwa setiap pembaca akan melihat warna dan pola dengan cara yang sama.",
+      "Beberapa colorId (c1, c7, c8) dianggap bukan pembawa informasi karena hanya berfungsi sebagai latar atau teks; mohon konfirmasi bila ada yang sebenarnya mewakili kategori.",
+      "Label, included, jenis data, dan urutan belum dikonfirmasi oleh pengguna; mohon periksa dan lengkapi sebelum repair.",
+      "Perbaikan otomatis MVP mendukung satu visual dengan 1–4 kategori informasi. Hasil analisis tidak dipotong; perbaikan otomatis untuk visual ini tidak didukung."
+    ]
+  },
+  "semanticMatches": {
+    "visualType": true,
+    "dataType": true,
+    "includedCount": true
+  },
+  "blockedUnsupported": true
+}

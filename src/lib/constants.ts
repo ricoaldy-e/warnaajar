@@ -90,12 +90,12 @@ export const EXAMPLE_PRESETS: readonly ExamplePreset[] = [
     badge: '4 Tingkat · Ordinal',
   },
   {
-    id: 'bar-5-limit',
-    title: 'Grafik 5 Kategori (Uji Batas MVP)',
+    id: 'bar-4-months',
+    title: 'Grafik 4 Kategori · Dua Bulan',
     description:
-      'Contoh di luar batas 4 kategori untuk melihat bagaimana sistem mendeteksi & menjelaskan batasan.',
-    filename: 'grafik-5-kategori-batas.png',
-    url: '/examples/grafik-5-kategori-batas.png',
-    badge: '5 Kategori · Batas MVP',
+      'Empat jenis buah pada Januari dan Februari. Beberapa kelompok batang tetap satu grafik.',
+    filename: 'grafik-4-kategori-dua-bulan.png',
+    url: '/examples/grafik-4-kategori-dua-bulan.png',
+    badge: '4 Kategori · Kategorikal',
   },
 ];

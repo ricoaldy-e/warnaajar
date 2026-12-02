@@ -1,0 +1,62 @@
+{
+  "visualType": "bar",
+  "dataType": "categorical",
+  "categories": [
+    {
+      "colorId": "c2",
+      "label": "Hutan",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "diagonal"
+    },
+    {
+      "colorId": "c4",
+      "label": "Permukiman",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "dots"
+    },
+    {
+      "colorId": "c3",
+      "label": "Pertanian",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "horizontal"
+    },
+    {
+      "colorId": "c1",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    },
+    {
+      "colorId": "c5",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    },
+    {
+      "colorId": "c6",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    },
+    {
+      "colorId": "c7",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    }
+  ],
+  "explanation": "Gambar adalah diagram batang berjudul \"Penggunaan lahan Desa Makmur\" dengan satuan luas hektare (ha). Legenda menunjukkan tiga kategori berwarna: hijau untuk \"Hutan\", merah untuk \"Permukiman\", dan biru untuk \"Pertanian\". Ketiganya adalah kategori tanpa urutan intrinsik, sehingga order dibiarkan null. Warna putih, abu-abu muda, dan warna gelap dipakai untuk latar, grid, sumbu, dan teks sehingga tidak termasuk kategori informasi. Analisis konflik warna menunjukkan pasangan hijau (c2) dan merah (c4) berpotensi sulit dibedakan pada simulasi deuteranopia, sehingga pola pembeda antar kategori disarankan. Simulasi CVD hanya pendekatan, bukan jaminan keterbacaan bagi semua pengguna.",
+  "warnings": [
+    "Legenda hanya terbaca dari gambar; pengguna perlu memastikan label kategori sudah sesuai.",
+    "Pasangan warna hijau (Hutan, c2) dan merah (Permukiman, c4) memiliki potensi konflik pada simulasi buta warna deutan; pertimbangkan pola pembeda dan tinjau hasilnya.",
+    "Beberapa konflik lain melibatkan warna latar/teks/grid (c1, c5, c6, c7) yang bukan pembawa informasi kategori; tetap periksa keterbacaan umum.",
+    "Data kategorikal bersifat nominal sehingga tidak ada urutan; label, included, dan jenis data perlu dikonfirmasi pengguna sebelum repair."
+  ]
+}

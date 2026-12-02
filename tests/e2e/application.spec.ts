@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { analyze, assertRepair, canvasPixels, capture, control, fixture, goToResults, palette, prepare, providerState, repair, upload } from './helpers';
+import { analyze, assertRepair, canvasPixels, capture, control, fixture, goToResults, palette, providerState, repair, upload } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await control({ reset: true });
@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(async () => { await control({ release: true, hold: null }); });
 
-test('dua kategori: pipeline aktual, enam HTTP, sepuluh call mock dan PNG normal', async ({ page }, info) => {
+test('dua kategori: satu analyze, nol verification dan PNG normal', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
@@ -36,22 +36,12 @@ test('dua kategori: pipeline aktual, enam HTTP, sepuluh call mock dan PNG normal
     await expect(page.getByRole('img', { name: `Gambar sesudah perbaikan, mode ${name}`, exact: true })).toBeVisible();
   }
   await capture(page, info, 'comparison-desktop.png');
-  await goToResults(page); await prepare(page);
-  await capture(page, info, 'questions-desktop.png');
-  await page.getByRole('button', { name: 'Jalankan uji', exact: true }).click();
-  await expect(page.getByLabel('Sebelum 0 dari 2 benar, sesudah 2 dari 2 benar', { exact: true })).toHaveCount(4);
-  expect(requests).toHaveLength(6);
+  await goToResults(page);
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toContain('/api/analyze');
   const { calls } = await providerState();
-  expect(calls).toHaveLength(10);
-  expect(calls.map((call) => call.operation)).toEqual(['analyze', 'prepare', ...Array<string>(8).fill('answer')]);
-  expect(calls[1].metadata.mapping?.categories.some((category) => category.label === 'Apel lokal')).toBe(true);
-  for (const call of calls) {
-    expect(call.model).toBe('deepseek-v4.1-flash'); expect(call.max_tokens).toBe(2048); expect(call.strict).toBe(true);
-    expect(call.keyLeaked).toBe(false);
-  }
-  const answers = calls.filter((call) => call.operation === 'answer');
-  expect(new Set(answers.map((call) => JSON.stringify(call.metadata.questions))).size).toBe(1);
-  expect(new Set(answers.map((call) => call.images[0])).size).toBe(8);
+  expect(calls.map((call) => call.operation)).toEqual(['analyze']);
+  await expect(page.getByRole('button', { name: 'Siapkan soal', exact: true })).toHaveCount(0);
   await capture(page, info, 'report-desktop.png');
   const downloadEvent = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Unduh PNG', exact: true }).click();
@@ -78,10 +68,10 @@ test('empat kategori: legenda dan area berpola, duplicate ditolak, reset dari su
   const initial = await canvasPixels(page, 'Gambar sesudah perbaikan, mode Normal');
   assertRepair(source, initial, 4);
   await page.getByRole('group', { name: 'Jenis pola untuk Apel', exact: true }).getByRole('button', { name: 'Titik-titik', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Lanjut: Uji & Unduh' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Lanjut: Preview & Download' })).toBeDisabled();
   await expect(page.getByText(/sama|berbeda|duplikat/i).last()).toBeVisible();
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Lanjut: Uji & Unduh' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Lanjut: Preview & Download' })).toBeEnabled();
   expect(await canvasPixels(page, 'Gambar sesudah perbaikan, mode Normal')).toEqual(initial);
   await capture(page, info, 'four-categories.png');
 });
@@ -91,15 +81,16 @@ test('lima kategori dan multi visual memblokir repair tanpa memotong hasil', asy
   await expect(page.getByText('5/4 kategori dipilih', { exact: false })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Konfirmasi & Terapkan Pola' })).toBeDisabled();
   await expect(page.getByRole('button', { name: /Tahap 3:/ })).toBeDisabled();
-  await page.getByRole('checkbox', { name: 'Gambar berisi lebih dari 1 grafik' }).check();
+  await page.getByRole('checkbox', { name: 'Gambar ini berisi beberapa grafik yang berdiri sendiri.' }).check();
   await expect(page.getByText('Hanya 1 visual per gambar.', { exact: false })).toBeVisible();
   expect((await providerState()).calls).toHaveLength(1);
   await page.getByRole('button', { name: /Tahap 1:/ }).click();
   await page.locator('input[type=file]').setInputFiles(await fixture(page, 2));
+  await page.getByRole('button', { name: 'Lanjut: Periksa & Konfirmasi' }).click();
   await analyze(page);
-  await page.getByRole('checkbox', { name: 'Gambar berisi lebih dari 1 grafik' }).check();
+  await page.getByRole('checkbox', { name: 'Gambar ini berisi beberapa grafik yang berdiri sendiri.' }).check();
   await expect(page.getByRole('button', { name: 'Konfirmasi & Terapkan Pola' })).toBeDisabled();
-  await page.getByRole('checkbox', { name: 'Gambar berisi lebih dari 1 grafik' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Gambar ini berisi beberapa grafik yang berdiri sendiri.' }).uncheck();
   await expect(page.getByRole('button', { name: 'Konfirmasi & Terapkan Pola' })).toBeEnabled();
 });
 
@@ -117,7 +108,7 @@ test('ordinal: satu keluarga pola dan kerapatan bertingkat; unduh tanpa evaluasi
   await expect(page.getByRole('button', { name: /Horizontal/, pressed: true })).toHaveCount(4);
   const groups = page.getByRole('group', { name: /Jenis pola untuk/ });
   expect(await groups.locator('button').evaluateAll((buttons) => buttons.every((button) => button.scrollWidth <= button.clientWidth))).toBe(true);
-  await expect(page.getByRole('button', { name: 'Lanjut: Uji & Unduh' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Lanjut: Preview & Download' })).toBeEnabled();
   await capture(page, info, 'ordinal.png');
   await goToResults(page);
   const download = page.waitForEvent('download'); await page.getByRole('button', { name: 'Unduh PNG', exact: true }).click();
@@ -127,14 +118,13 @@ test('ordinal: satu keluarga pola dan kerapatan bertingkat; unduh tanpa evaluasi
 
 test('picker: koordinat terskala dan hitung ulang warna; invalidasi mapping', async ({ page }) => {
   await upload(page); await analyze(page);
-  await page.getByRole('button', { name: /Tahap 1:/ }).click();
+  await page.getByRole('button', { name: /Tahap 2:/ }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Ambil warna', exact: true }).click();
   const canvas = page.locator('canvas').first(); const box = await canvas.boundingBox();
   if (!box) throw new Error('Canvas missing');
-  await canvas.click({ position: { x: box.width * 741 / 800, y: box.height * 101 / 500 } });
-  await expect(page.getByRole('button', { name: 'Hapus warna #00FFFF' })).toBeVisible();
-  await page.getByRole('button', { name: 'Lanjut: Pahami' }).click();
+  await canvas.click({ position: { x: box.width * 742 / 800, y: box.height * 102 / 500 } });
+  await expect(page.locator('button[aria-label="Hapus warna #00FFFF"]')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Analisis dengan AI', exact: true })).toBeVisible();
   await expect(page.getByText('Hasil AI', { exact: true })).toHaveCount(0);
 });
@@ -156,46 +146,29 @@ test('format, byte berlebih, dimensi dan PNG rusak ditolak tanpa request AI', as
   expect((await providerState()).calls).toHaveLength(0);
 });
 
-test('satu mode gagal: hasil lain bertahan dan retry hanya mode gagal', async ({ page }, info) => {
-  await control({ failAnswerPair: 1 }); await repair(page); await goToResults(page); await prepare(page);
-  await page.getByRole('button', { name: 'Jalankan uji', exact: true }).click();
-  await expect(page.getByText('Selesai', { exact: true })).toHaveCount(3);
-  await expect(page.getByText('Gagal', { exact: true })).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Unduh PNG', exact: true })).toBeEnabled();
-  await capture(page, info, 'provider-error-desktop.png');
-  const before = (await providerState()).calls.length;
-  await control({ failAnswerPair: -1 }); await page.getByRole('button', { name: 'Coba ulang', exact: true }).click();
-  await expect(page.getByText('Selesai', { exact: true })).toHaveCount(4);
-  expect((await providerState()).calls.length - before).toBe(2);
-});
-
 test('ganti sumber saat analyze berjalan mengabaikan respons lama', async ({ page }, info) => {
   await control({ hold: 'analyze' }); await upload(page);
-  await page.getByRole('button', { name: 'Lanjut: Pahami' }).click();
   await page.getByRole('button', { name: 'Analisis dengan AI', exact: true }).click();
   await expect.poll(async () => (await providerState()).held).toBe(1);
   await expect(page.getByRole('button', { name: 'Menganalisis…', exact: true })).toBeDisabled();
   await capture(page, info, 'loading-desktop.png');
   await page.getByRole('button', { name: /Tahap 1:/ }).click();
   await page.locator('input[type=file]').setInputFiles(await fixture(page, 4));
-  await expect(page.getByText('chart-4.png', { exact: true })).toBeVisible();
+  await expect(page.locator('main')).toContainText('chart-4.png');
   await control({ release: true, hold: null });
-  await page.getByRole('button', { name: 'Lanjut: Pahami' }).click();
+  await page.getByRole('button', { name: 'Lanjut: Periksa & Konfirmasi' }).click();
   await expect(page.getByText('Hasil AI', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Analisis dengan AI', exact: true })).toBeEnabled();
 });
 
-test('ganti pola saat evaluasi berjalan membatalkan antrean dan hasil kedaluwarsa', async ({ page }) => {
-  await repair(page); await goToResults(page); await prepare(page); await control({ hold: 'answer' });
-  await page.getByRole('button', { name: 'Jalankan uji', exact: true }).click();
-  await expect.poll(async () => (await providerState()).held).toBe(2);
-  await page.getByRole('button', { name: /Tahap 3:/ }).click();
+test('edit pola dari hasil membatalkan repair lama dan menampilkan hasil terbaru', async ({ page }) => {
+  await repair(page); const initial = await canvasPixels(page, 'Gambar sesudah perbaikan, mode Normal');
+  await goToResults(page); await page.getByRole('button', { name: 'Kembali Edit Pola' }).click();
   await page.getByRole('group', { name: 'Jenis pola untuk Apel', exact: true }).getByRole('button', { name: 'Silang', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Lanjut: Uji & Unduh' })).toBeEnabled();
-  await control({ release: true, hold: null }); await goToResults(page);
-  await expect(page.locator('[data-slot=badge]').filter({ hasText: /^Belum diuji$/ })).toHaveCount(4);
-  expect((await providerState()).calls.filter((call) => call.operation === 'answer')).toHaveLength(2);
-  await expect(page.getByRole('textbox', { name: 'Kunci jawaban pertanyaan 1', exact: true })).toHaveValue('A');
+  await expect(page.getByRole('button', { name: 'Lanjut: Preview & Download' })).toBeEnabled();
+  await goToResults(page);
+  expect(await canvasPixels(page, 'Gambar sesudah perbaikan, mode Normal')).not.toEqual(initial);
+  expect((await providerState()).calls).toHaveLength(1);
 });
 
 test('mobile: alur hingga download, perbandingan keyboard, tanpa overflow', async ({ page }, info) => {
@@ -207,15 +180,9 @@ test('mobile: alur hingga download, perbandingan keyboard, tanpa overflow', asyn
   await page.getByRole('button', { name: 'Geser', exact: true }).click();
   const slider = page.getByRole('slider', { name: 'Geser perbandingan sebelum dan sesudah' });
   await slider.focus(); await slider.press('ArrowRight'); await expect(slider).toHaveValue('51');
-  await goToResults(page); await prepare(page);
-  await page.getByRole('button', { name: 'Jalankan uji', exact: true }).click();
-  await expect(page.getByText('Selesai', { exact: true })).toHaveCount(4);
-  await page.getByRole('button', { name: /Tahap 3:/ }).click();
-  await page.getByRole('group', { name: 'Mode simulasi perbandingan (sama untuk kedua gambar)' }).getByRole('button', { name: 'Protan', exact: true }).click();
   await goToResults(page);
-  await expect(page.getByText('Selesai', { exact: true })).toHaveCount(4);
-  await page.getByRole('textbox', { name: 'Kunci jawaban pertanyaan 1', exact: true }).fill('A baru');
-  await expect(page.locator('[data-slot=badge]').filter({ hasText: /^Belum diuji$/ })).toHaveCount(4);
+  await expect(page.getByRole('heading', { name: 'Preview & Download', exact: true })).toBeFocused();
+  expect((await providerState()).calls).toHaveLength(1);
   const download = page.waitForEvent('download'); await page.getByRole('button', { name: 'Unduh PNG', exact: true }).click();
   expect(await (await download).failure()).toBeNull();
   await capture(page, info, 'questions-mobile.png');

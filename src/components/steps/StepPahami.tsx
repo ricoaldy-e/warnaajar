@@ -25,7 +25,7 @@ import {
   StepHeader,
   Switch,
 } from '@/components/ui/visual';
-import { ImageDataCanvas } from '@/components/ImageDataCanvas';
+import { StepPeriksa } from '@/components/steps/StepPeriksa';
 import { analyzeWithAi } from '@/lib/adapters/aiApiAdapter';
 import { DATA_TYPE_LABELS, VISUAL_TYPE_LABELS } from '@/lib/constants';
 import { recommendPatterns, repairImage } from '@/modules/image-repair';
@@ -34,26 +34,28 @@ import { cn } from 'cn';
 
 interface StepPahamiProps {
   onNext: () => void;
+  isMultiVisual: boolean;
+  onMultiVisualChange: (multiple: boolean) => void;
 }
 
 const MAX_CATEGORIES = 4;
 
 // 'unknown' sengaja tidak ditawarkan: itu berarti "belum dijawab", bukan pilihan.
 const DATA_TYPE_OPTIONS: readonly { value: DataType; label: string }[] = [
-  { value: 'categorical', label: 'Tidak berurutan' },
-  { value: 'ordinal', label: 'Berurutan' },
+  { value: 'categorical', label: 'Kategori tanpa tingkatan (Tidak Berurutan)' },
+  { value: 'ordinal', label: 'Kategori bertingkat (Berurutan)' },
 ];
 
 const DATA_TYPE_HINTS: Record<DataType, string> = {
   categorical:
-    'Contoh: Hutan, Sawah, Permukiman. Setiap warna akan mendapat jenis pola yang berbeda.',
+    'Kategori berbeda yang tidak memiliki tingkatan tertentu. Contoh: Apel, Jeruk, Mangga. Setiap kategori mendapatkan pola berbeda.',
   ordinal:
-    'Contoh: Rendah, Sedang, Tinggi. Semua warna memakai pola yang sama; makin tinggi makin rapat.',
+    'Kategori yang memiliki tingkatan bermakna. Contoh: Rendah, Sedang, Tinggi. Menggunakan jenis pola yang sama dengan kerapatan berbeda.',
   unknown:
     'Bisakah warna-warna ini diurutkan dari kecil ke besar? Pilih salah satu.',
 };
 
-export function StepPahami({ onNext }: StepPahamiProps) {
+export function StepPahami({ onNext, isMultiVisual, onMultiVisualChange }: StepPahamiProps) {
   const sourceImage = useSessionStore((s) => s.sourceImage);
   const colorAnalysis = useSessionStore((s) => s.colorAnalysis);
   const semanticAnalysis = useSessionStore((s) => s.semanticAnalysis);
@@ -70,8 +72,6 @@ export function StepPahami({ onNext }: StepPahamiProps) {
   const [grade, setGrade] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
-
-  const [isMultiVisual, setIsMultiVisual] = useState(false);
 
   const baseDraft = useMemo((): {
     dataType: DataType;
@@ -117,21 +117,22 @@ export function StepPahami({ onNext }: StepPahamiProps) {
   }, [colorAnalysis, confirmedMapping, semanticAnalysis]);
 
   const [editedDraft, setEditedDraft] = useState<{
-    base: typeof baseDraft;
+    base: typeof colorAnalysis;
     dataType: DataType;
     categories: SemanticCategory[];
   } | null>(null);
 
   const activeDraft =
-    editedDraft && editedDraft.base === baseDraft
+    editedDraft && editedDraft.base === colorAnalysis
       ? editedDraft
-      : { base: baseDraft, ...baseDraft };
+      : { base: colorAnalysis, ...baseDraft };
   const draftDataType = activeDraft.dataType;
   const draftCategories = activeDraft.categories;
 
   const setDraftDataType = (dataType: DataType) => {
+    if (confirmedMapping) setConfirmedMapping(null);
     setEditedDraft({
-      base: baseDraft,
+      base: colorAnalysis,
       dataType,
       categories: activeDraft.categories,
     });
@@ -140,8 +141,9 @@ export function StepPahami({ onNext }: StepPahamiProps) {
   const setDraftCategories = (
     updater: (prev: SemanticCategory[]) => SemanticCategory[],
   ) => {
+    if (confirmedMapping) setConfirmedMapping(null);
     setEditedDraft({
-      base: baseDraft,
+      base: colorAnalysis,
       dataType: activeDraft.dataType,
       categories: updater(activeDraft.categories),
     });
@@ -164,6 +166,7 @@ export function StepPahami({ onNext }: StepPahamiProps) {
       );
       if (!isGuardValid(guard)) return;
       setIsAnalyzing(false);
+      setEditedDraft(null);
       setSemanticAnalysis(data, guard);
     } catch (err) {
       if (!isGuardValid(guard)) return;
@@ -209,7 +212,7 @@ export function StepPahami({ onNext }: StepPahamiProps) {
     }
     for (const cat of includedCategories) {
       if (!cat.label || cat.label.trim().length === 0) {
-        errors.push(`Isi nama untuk warna ${swatchHexMap.get(cat.colorId) ?? cat.colorId}.`);
+        errors.push(`Isi nama kategori sesuai legenda agar warna mudah dikenali saat mengatur pola. Warna: ${swatchHexMap.get(cat.colorId) ?? cat.colorId}.`);
       }
     }
     if (draftDataType === 'ordinal' && includedCategories.length > 0) {
@@ -298,10 +301,10 @@ export function StepPahami({ onNext }: StepPahamiProps) {
       </summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="context-subject">Mata pelajaran</Label>
+          <Label htmlFor="context-subject">Mata Pelajaran / Mata Kuliah</Label>
           <Input
             id="context-subject"
-            placeholder="Mis. Geografi"
+            placeholder="Geografi, Statistika, Biologi"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
           />
@@ -310,7 +313,7 @@ export function StepPahami({ onNext }: StepPahamiProps) {
           <Label htmlFor="context-grade">Jenjang / kelas</Label>
           <Input
             id="context-grade"
-            placeholder="Mis. SMP Kelas 8"
+            placeholder="SMP Kelas 8 / Semester 2"
             value={grade}
             onChange={(e) => setGrade(e.target.value)}
           />
@@ -319,11 +322,81 @@ export function StepPahami({ onNext }: StepPahamiProps) {
     </details>
   );
 
+  const renderCategory = (cat: SemanticCategory) => {
+    const hex = swatchHexMap.get(cat.colorId) ?? '#000000';
+    return (
+      <li
+        key={cat.colorId}
+        className={cn(
+          'flex items-center gap-3 rounded-2xl border p-2.5 transition-colors',
+          cat.included
+            ? 'border-primary/30 bg-secondary/50'
+            : 'border-border/80 bg-background',
+        )}
+      >
+        <ColorDot hex={hex} className="size-10 rounded-xl" />
+        <div className="min-w-0 flex-1">
+          <Input
+            aria-label={`Nama kategori untuk warna ${hex}`}
+            value={cat.label ?? ''}
+            placeholder={cat.included ? 'Nama kategori (wajib)' : `${hex} · mis. Latar / Teks`}
+            onChange={(e) =>
+              updateCategory(cat.colorId, { label: e.target.value })
+            }
+            className={cn(
+              'h-9 border-transparent bg-transparent shadow-none hover:border-input focus-visible:bg-card',
+              cat.included && cat.label?.trim() && 'font-medium',
+              !cat.included && 'text-muted-foreground',
+            )}
+          />
+        </div>
+        {isOrdinal && (
+          <Input
+            type="number"
+            min={1}
+            max={MAX_CATEGORIES}
+            step={1}
+            disabled={!cat.included}
+            aria-label={`Urutan tingkat untuk warna ${hex}`}
+            title="Urutan tingkat (1 = paling rendah)"
+            placeholder="Urut"
+            value={cat.order ?? ''}
+            onChange={(e) => {
+              const val = e.target.value;
+              updateCategory(cat.colorId, {
+                order: val === '' ? null : Number(val),
+              });
+            }}
+            className="h-9 w-16 text-center disabled:opacity-30"
+          />
+        )}
+        <div className="flex shrink-0 flex-col items-center gap-0.5">
+          <Switch
+            label={`Beri pola pada warna ${hex}`}
+            checked={cat.included}
+            onChange={(checked) =>
+              updateCategory(cat.colorId, { included: checked })
+            }
+          />
+          <span
+            aria-hidden="true"
+            className={cn(
+              'text-[0.65rem] font-medium',
+              cat.included ? 'text-brand-ink' : 'text-muted-foreground',
+            )}
+          >
+            Beri Pola · {cat.included ? 'Aktif' : 'Nonaktif'}
+          </span>
+        </div>
+      </li>
+    );
+    };
+
   return (
     <div className="space-y-6">
       <StepHeader
         icon={Brain}
-        title="Pahami makna warna"
+        title="Periksa & Konfirmasi"
         subtitle="AI membaca legenda, lalu Anda memastikan hasilnya."
       />
 
@@ -402,21 +475,10 @@ export function StepPahami({ onNext }: StepPahamiProps) {
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Referensi gambar */}
-        <div className="lg:col-span-5">
-          <Card className="overflow-hidden lg:sticky lg:top-24">
-            <div className="flex min-h-[260px] items-center justify-center bg-muted/40 p-4">
-              <ImageDataCanvas
-                image={sourceImage.image}
-                alt={`Gambar asli ${sourceImage.name}`}
-                maxHeight={600}
-                className="mx-auto border-0 shadow-md"
-              />
-            </div>
-          </Card>
-        </div>
+      <StepPeriksa inspectionOnly onNext={() => undefined} informationIds={semanticAnalysis || confirmedMapping ? includedCategories.map((c) => c.colorId) : undefined} />
 
+      <div>
+        {/* Referensi gambar */}
         {/* Konfirmasi pemetaan */}
         <Card className="p-5 sm:p-6 lg:col-span-7">
           <div className="space-y-5">
@@ -432,7 +494,7 @@ export function StepPahami({ onNext }: StepPahamiProps) {
             <section aria-labelledby="pahami-step-1" className="space-y-2 rounded-xl bg-muted/60 p-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 id="pahami-step-1" className="text-sm font-semibold">
-                  1. Apakah warnanya punya urutan?
+                  1. Apakah kategorinya memiliki tingkatan?
                 </h3>
                 <Segmented<DataType>
                   ariaLabel="Apakah warnanya punya urutan?"
@@ -440,16 +502,19 @@ export function StepPahami({ onNext }: StepPahamiProps) {
                   value={draftDataType}
                   options={DATA_TYPE_OPTIONS}
                   onChange={setDraftDataType}
-                  className="bg-card"
+                  className="flex-wrap bg-card [&>button]:whitespace-normal [&>button]:text-left"
                 />
               </div>
               <p className="text-xs text-muted-foreground">{DATA_TYPE_HINTS[draftDataType]}</p>
+              <p className="text-xs text-muted-foreground">Urutan bulan atau posisi batang tidak otomatis menjadikan kategori bertingkat.</p>
             </section>
 
             <div className="space-y-1">
               <h3 className="text-sm font-semibold">
-                2. Pilih warna yang ada di legenda, lalu beri nama
+                2. {semanticAnalysis ? 'Warna kategori informasi' : 'Periksa semua kandidat warna'}
               </h3>
+              <p className="text-xs text-muted-foreground">Nama kategori diisi berdasarkan hasil analisis AI. Periksa kesesuaiannya dengan legenda grafik.</p>
+              {!semanticAnalysis && <p className="text-xs text-muted-foreground">Makna kandidat warna belum diketahui. Anda dapat mengisi secara manual atau menggunakan analisis AI.</p>}
               <p className="text-xs text-muted-foreground">
                 Nyalakan &quot;Beri pola&quot; hanya untuk warna yang punya arti. Biarkan mati
                 untuk latar, teks, dan garis.
@@ -458,76 +523,16 @@ export function StepPahami({ onNext }: StepPahamiProps) {
             </div>
 
             <ul className="space-y-2">
-              {draftCategories.map((cat) => {
-                const hex = swatchHexMap.get(cat.colorId) ?? '#000000';
-                return (
-                  <li
-                    key={cat.colorId}
-                    className={cn(
-                      'flex items-center gap-3 rounded-2xl border p-2.5 transition-colors',
-                      cat.included
-                        ? 'border-primary/30 bg-secondary/50'
-                        : 'border-border/80 bg-background',
-                    )}
-                  >
-                    <ColorDot hex={hex} className="size-10 rounded-xl" />
-                    <div className="min-w-0 flex-1">
-                      <Input
-                        aria-label={`Nama kategori untuk warna ${hex}`}
-                        value={cat.label ?? ''}
-                        placeholder={cat.included ? 'Nama kategori (wajib)' : `${hex} · mis. Latar / Teks`}
-                        onChange={(e) =>
-                          updateCategory(cat.colorId, { label: e.target.value })
-                        }
-                        className={cn(
-                          'h-9 border-transparent bg-transparent shadow-none hover:border-input focus-visible:bg-card',
-                          cat.included && cat.label?.trim() && 'font-medium',
-                          !cat.included && 'text-muted-foreground',
-                        )}
-                      />
-                    </div>
-                    {isOrdinal && (
-                      <Input
-                        type="number"
-                        min={1}
-                        max={MAX_CATEGORIES}
-                        step={1}
-                        disabled={!cat.included}
-                        aria-label={`Urutan tingkat untuk warna ${hex}`}
-                        title="Urutan tingkat (1 = paling rendah)"
-                        placeholder="Urut"
-                        value={cat.order ?? ''}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          updateCategory(cat.colorId, {
-                            order: val === '' ? null : Number(val),
-                          });
-                        }}
-                        className="h-9 w-16 text-center disabled:opacity-30"
-                      />
-                    )}
-                    <div className="flex shrink-0 flex-col items-center gap-0.5">
-                      <Switch
-                        label={`Beri pola pada warna ${hex}`}
-                        checked={cat.included}
-                        onChange={(checked) =>
-                          updateCategory(cat.colorId, { included: checked })
-                        }
-                      />
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          'text-[0.65rem] font-medium',
-                          cat.included ? 'text-brand-ink' : 'text-muted-foreground',
-                        )}
-                      >
-                        {cat.included ? 'Beri pola' : 'Abaikan'}
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
+              {(semanticAnalysis ? includedCategories : draftCategories).map(renderCategory)}
             </ul>
+
+            {semanticAnalysis && (
+              <details className="rounded-xl border border-border p-3">
+                <summary className="cursor-pointer text-sm font-medium">Warna lain — periksa bila diperlukan ({draftCategories.filter((c) => !c.included).length})</summary>
+                <p className="my-3 text-xs text-muted-foreground">Termasuk warna pendukung atau yang belum dikenali AI. Aktifkan Beri Pola jika warna ini mewakili informasi penting.</p>
+                <ul className="space-y-2">{draftCategories.filter((c) => !c.included).map(renderCategory)}</ul>
+              </details>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
               <span
@@ -542,12 +547,17 @@ export function StepPahami({ onNext }: StepPahamiProps) {
                 <input
                   type="checkbox"
                   checked={isMultiVisual}
-                  onChange={(e) => setIsMultiVisual(e.target.checked)}
+                  onChange={(e) => {
+                    setEditedDraft({ base: colorAnalysis, dataType: draftDataType, categories: draftCategories });
+                    onMultiVisualChange(e.target.checked);
+                  }}
                   className="size-4 rounded border-input accent-primary"
                 />
-                Gambar berisi lebih dari 1 grafik
+                Gambar ini berisi beberapa grafik yang berdiri sendiri.
               </label>
             </div>
+
+            <p className="text-xs text-muted-foreground">WarnaAjar mendukung satu grafik, diagram, atau peta utama per gambar. Grafik dengan beberapa kelompok batang dan peta beserta legenda tetap dihitung sebagai satu visual.</p>
 
             {validationErrors.length > 0 ? (
               <Alert variant="warning">

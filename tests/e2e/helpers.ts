@@ -47,12 +47,12 @@ export async function upload(page: Page, count = 2, ordinal = false) {
   const file = await fixture(page, count, ordinal);
   await page.getByRole('button', { name: 'Workspace', exact: true }).click();
   await page.locator('input[type=file]').setInputFiles(file);
-  await expect(page.getByRole('heading', { name: 'Periksa warna', exact: true })).toBeVisible();
-  for (const hex of palette.slice(0, count)) await expect(page.getByRole('button', { name: `Hapus warna ${hex}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pilih Gambar', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Lanjut: Periksa & Konfirmasi' }).click();
+  for (const hex of palette.slice(0, count)) await expect(page.locator(`button[aria-label="Hapus warna ${hex}"]`)).toHaveCount(1);
   return file;
 }
 export async function analyze(page: Page) {
-  await page.getByRole('button', { name: 'Lanjut: Pahami' }).click();
   await page.getByRole('button', { name: 'Analisis dengan AI', exact: true }).click();
   await expect(page.getByText('Hasil AI', { exact: true })).toBeVisible();
 }
@@ -62,7 +62,7 @@ export async function repair(page: Page, count = 2, ordinal = false) {
   await expect(page.getByRole('img', { name: 'Gambar sesudah perbaikan, mode Normal' })).toBeVisible();
 }
 export async function goToResults(page: Page) {
-  await page.getByRole('button', { name: 'Lanjut: Uji & Unduh' }).click();
+  await page.getByRole('button', { name: 'Lanjut: Preview & Download' }).click();
   await expect(page.getByRole('button', { name: 'Unduh PNG', exact: true })).toBeEnabled();
 }
 export async function prepare(page: Page) {

@@ -1,5 +1,8 @@
 # WarnaAjar — PRD Modul 1: Image Processing & Color Analysis
 
+> **Revisi produk aktif - 30 November 2026:** Pilih Gambar -> Periksa & Konfirmasi -> Beri Pola -> Preview & Download. Uji Terbaca tidak tersedia pada UI utama, menu tambahan, atau CTA. Backend verification, scoring, schemas, types, API dan test-nya dipertahankan untuk pengembangan berikutnya. Happy path: satu analyze, nol verify; manual: nol call. Ketentuan UI verification di bagian baseline/historis berikut digantikan keputusan ini; bentuk kontrak teknis tetap. Lihat [laporan implementasi](Post-Integration-Improvement-Report.md).
+
+
 > **Owner:** Icul  
 > **Versi:** 1.1 · turunan Master PRD v1.1 (27 November 2026)  
 > **Tahap:** Periksa  

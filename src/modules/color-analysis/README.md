@@ -1,5 +1,8 @@
 # Modul 1: Image Processing & Color Analysis
 
+> **Revisi produk aktif - 30 November 2026:** Pilih Gambar -> Periksa & Konfirmasi -> Beri Pola -> Preview & Download. Uji Terbaca tidak tersedia pada UI utama, menu tambahan, atau CTA. Backend verification, scoring, schemas, types, API dan test-nya dipertahankan untuk pengembangan berikutnya. Happy path: satu analyze, nol verify; manual: nol call. Ketentuan UI verification di bagian baseline/historis berikut digantikan keputusan ini; bentuk kontrak teknis tetap. Lihat [laporan implementasi](../../../docs/Post-Integration-Improvement-Report.md).
+
+
 Owner: Icul. Acuan: `PRD.md` (FR-01–FR-04), `docs/PRD-01-Icul.md`, `CONTRACTS.md` §3, §4.1, §9.
 
 Integrasi 30 November 2026: adapter frontend kini me-reexport API publik modul ini, threshold

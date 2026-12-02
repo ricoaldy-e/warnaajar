@@ -1,0 +1,86 @@
+[
+  {
+    "path": "/api/analyze",
+    "test": "GET rejected",
+    "expected": 405,
+    "status": 405
+  },
+  {
+    "path": "/api/analyze",
+    "test": "JSON rejected",
+    "expected": 415,
+    "status": 415,
+    "body": {
+      "error": {
+        "code": "UNSUPPORTED_MEDIA_TYPE",
+        "message": "Gunakan multipart/form-data dengan gambar PNG atau JPEG."
+      }
+    }
+  },
+  {
+    "path": "/api/analyze",
+    "test": "incomplete multipart rejected",
+    "expected": 400,
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_INPUT",
+        "message": "Gambar atau metadata tidak valid."
+      }
+    }
+  },
+  {
+    "path": "/api/analyze",
+    "test": "oversized body rejected",
+    "expected": 413,
+    "status": 413,
+    "body": {
+      "error": {
+        "code": "PAYLOAD_TOO_LARGE",
+        "message": "Ukuran gambar atau metadata melebihi batas yang diizinkan."
+      }
+    }
+  },
+  {
+    "path": "/api/verify",
+    "test": "GET rejected",
+    "expected": 405,
+    "status": 405
+  },
+  {
+    "path": "/api/verify",
+    "test": "JSON rejected",
+    "expected": 415,
+    "status": 415,
+    "body": {
+      "error": {
+        "code": "UNSUPPORTED_MEDIA_TYPE",
+        "message": "Gunakan multipart/form-data dengan gambar PNG atau JPEG."
+      }
+    }
+  },
+  {
+    "path": "/api/verify",
+    "test": "incomplete multipart rejected",
+    "expected": 400,
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_INPUT",
+        "message": "Gambar atau metadata tidak valid."
+      }
+    }
+  },
+  {
+    "path": "/api/verify",
+    "test": "oversized body rejected",
+    "expected": 413,
+    "status": 413,
+    "body": {
+      "error": {
+        "code": "PAYLOAD_TOO_LARGE",
+        "message": "Ukuran gambar atau metadata melebihi batas yang diizinkan."
+      }
+    }
+  }
+]

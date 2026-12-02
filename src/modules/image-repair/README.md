@@ -1,5 +1,8 @@
 # Modul 3 — Image Repair & Pattern Engine
 
+> **Revisi produk aktif - 30 November 2026:** Pilih Gambar -> Periksa & Konfirmasi -> Beri Pola -> Preview & Download. Uji Terbaca tidak tersedia pada UI utama, menu tambahan, atau CTA. Backend verification, scoring, schemas, types, API dan test-nya dipertahankan untuk pengembangan berikutnya. Happy path: satu analyze, nol verify; manual: nol call. Ketentuan UI verification di bagian baseline/historis berikut digantikan keputusan ini; bentuk kontrak teknis tetap. Lihat [laporan implementasi](../../../docs/Post-Integration-Improvement-Report.md).
+
+
 Owner: Rico. Mencakup FR-07, engine FR-08, dan FR-12. Tipe bersama diimpor dari `@/types`.
 
 Pembaruan integrasi 30 November 2026: pengujian UI dengan ekstraksi/simulasi Icul dan download

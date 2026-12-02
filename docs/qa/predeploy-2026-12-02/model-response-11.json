@@ -1,0 +1,41 @@
+{
+  "visualType": "bar",
+  "dataType": "categorical",
+  "categories": [
+    {
+      "colorId": "c3",
+      "label": "Apel",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "diagonal"
+    },
+    {
+      "colorId": "c2",
+      "label": "Jeruk",
+      "included": true,
+      "order": null,
+      "suggestedPattern": "dots"
+    },
+    {
+      "colorId": "c1",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    },
+    {
+      "colorId": "c4",
+      "label": null,
+      "included": false,
+      "order": null,
+      "suggestedPattern": null
+    }
+  ],
+  "explanation": "Gambar ini adalah diagram batang sederhana dengan dua kategori buah, yaitu Apel (batang hijau) dan Jeruk (batang merah), masing-masing dengan nilai 20 dan 21. Karena Apel dan Jeruk bukan tingkatan yang berurutan, jenis datanya kategorikal dan semua urutan dibiarkan kosong. Legenda terbaca jelas sehingga label dapat disalin langsung. Warna putih (c1) adalah latar dan warna gelap (c4) adalah teks judul serta keterangan, jadi keduanya tidak termasuk kategori informasi. Menurut data konflik Modul 1, pasangan warna batang Apel (c3) dan Jeruk (c2) berpotensi sulit dibedakan pada simulasi deutan. Karena itu, untuk membantu pembedaan, diusulkan pola berbeda: diagonal untuk Apel dan titik-titik untuk Jeruk. Ini hanya usulan awal: mohon periksa dan konfirmasi label, pilihan kategori yang disertakan, jenis data, serta urutan sebelum perbaikan dijalankan.",
+  "warnings": [
+    "Pasangan warna c2 (Jeruk) dan c3 (Apel) terdeteksi berkonflik pada simulasi deutan; pola pembeda disarankan, tetapi hasil simulasi bukan jaminan keterbacaan bagi semua orang.",
+    "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; gambar ini berisi dua kategori sehingga masih dalam batas, namun tetap pastikan hanya satu visual yang diproses.",
+    "Hasil ini adalah usulan AI dan belum dikonfirmasi; guru perlu memverifikasi label legenda, kategori yang disertakan, jenis data, dan urutan.",
+    "Gambar diberi keterangan sebagai fixture pengujian, bukan hasil AI; makna dan angka tetap perlu diperiksa ulang terhadap sumber aslinya."
+  ]
+}

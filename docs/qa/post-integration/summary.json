@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "30323aef8259b9947082b49115a4327ce6b7cc60",
+  "provider": "mock only",
+  "paidRequests": 0,
+  "unitTests": 647,
+  "e2eTests": 22,
+  "samples": [
+    {
+      "name": "sample-bar",
+      "requests": [
+        "/api/analyze"
+      ],
+      "modelCalls": 1,
+      "verificationRequests": 0,
+      "output": {
+        "width": 1200,
+        "height": 800
+      },
+      "file": "sample-bar/sample-result.png"
+    },
+    {
+      "name": "sample-grouped",
+      "requests": [
+        "/api/analyze"
+      ],
+      "modelCalls": 1,
+      "verificationRequests": 0,
+      "output": {
+        "width": 1200,
+        "height": 800
+      },
+      "file": "sample-grouped/sample-result.png"
+    },
+    {
+      "name": "sample-map",
+      "requests": [
+        "/api/analyze"
+      ],
+      "modelCalls": 1,
+      "verificationRequests": 0,
+      "output": {
+        "width": 1200,
+        "height": 800
+      },
+      "file": "sample-map/sample-result.png"
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

@@ -35,15 +35,16 @@ const server = createServer(async (req, res) => {
     strict: body.response_format.json_schema.strict,
     keyLeaked: operation === 'answer' && JSON.stringify(body.messages).includes('expectedAnswer') });
   if (settings.hold === operation) await new Promise((resolve) => held.push(resolve));
+  if (operation === 'analyze' && settings.failAnalyze) return reply(res, { error: { message: 'Synthetic analyze failure' } }, 500);
   if (operation === 'answer' && settings.failAnswerPair === Math.floor(answerIndex / 2)) {
     return reply(res, { error: { message: 'Synthetic provider failure', type: 'server_error' } }, 500);
   }
   let output;
   if (operation === 'analyze') {
-    output = { visualType: 'bar', dataType: settings.ordinal ? 'ordinal' : 'categorical',
+    output = { visualType: settings.visualType ?? 'bar', dataType: settings.ordinal ? 'ordinal' : 'categorical',
       categories: metadata.analysis.colors.map(({ id, hex }) => {
-        const index = palette.indexOf(hex.toUpperCase());
-        return { colorId: id, label: index >= 0 ? (settings.ordinal ? ['Rendah', 'Sedang', 'Tinggi', 'Sangat tinggi', 'Ekstrem'] : labels)[index] : 'Latar/teks', included: index >= 0,
+        const index = (settings.palette ?? palette).indexOf(hex.toUpperCase());
+        return { colorId: id, label: index >= 0 ? (settings.labels ?? (settings.ordinal ? ['Rendah', 'Sedang', 'Tinggi', 'Sangat tinggi', 'Ekstrem'] : labels))[index] : null, included: index >= 0,
           order: index >= 0 && settings.ordinal ? index + 1 : null,
           suggestedPattern: index >= 0 ? ['diagonal', 'dots', 'horizontal', 'crosshatch'][index % 4] : null };
       }), explanation: 'Fixture sintetis QA; pemetaan berdasarkan ground truth.', warnings: [] };

@@ -153,7 +153,7 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
     <div className="space-y-6">
       <StepHeader
         icon={Layers}
-        title="Perbaiki dengan pola"
+        title="Beri Pola"
         subtitle={
           isOrdinal
             ? 'Data bertingkat: satu jenis arsir, makin tinggi makin rapat.'
@@ -349,7 +349,7 @@ export function StepPerbaiki({ onNext }: StepPerbaikiProps) {
               disabled={!repairResult || validation.errors.length > 0}
               onClick={onNext}
             >
-              Lanjut: Uji &amp; Unduh
+              Lanjut: Preview &amp; Download
               <ArrowRight className="size-4" aria-hidden="true" />
             </Button>
           </div>

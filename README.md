@@ -1,8 +1,13 @@
 # WarnaAjar
 
 Website untuk membantu pembuat materi menemukan dan memperbaiki hambatan penglihatan warna pada
-visual pembelajaran (diagram, peta tematik, tabel berwarna). Alur: **Periksa → Pahami → Perbaiki
-→ Uji**, lalu unduh PNG dengan penanda tambahan nonwarna. Kategori lomba: Quality Education (SDG 4).
+visual pembelajaran (diagram, peta tematik, tabel berwarna) untuk guru dan dosen.
+Alur: **Pilih Gambar → Periksa & Konfirmasi → Beri Pola → Preview & Download**.
+Output PNG berwarna asli dengan penanda tambahan nonwarna. Kategori lomba: Quality Education (SDG 4).
+
+Uji Terbaca tidak tersedia pada UI utama. Backend verification dan pengujiannya tetap disimpan
+untuk pengembangan berikutnya. Alur dengan AI memakai satu analyze dan nol verify; jalur manual
+dapat diselesaikan tanpa AI. [Laporan perbaikan produk dan QA](docs/Post-Integration-Improvement-Report.md).
 
 > Keempat modul telah digabungkan pada branch integrasi. Hasil pengujian dan batas dukungan
 > dicatat dalam [laporan integrasi aplikasi](docs/Full-Application-Integration-Report.md).
@@ -67,4 +72,22 @@ sebagai server produksi. `npm run dev` dan `npm start` biasa memakai provider as
 - Satu PNG normal dengan pola dapat diunduh tanpa evaluasi AI. Masking warna datar tidak
   menjamin teks sewarna fill, garis tipis, atau legenda mini terlindungi sempurna.
 - Bukan alat diagnosis buta warna dan tidak menjamin aksesibilitas bagi semua orang.
-- Simulasi CVD adalah aproksimasi; Uji Terbaca adalah heuristik AI, bukan pengujian pada siswa.
+- Simulasi CVD adalah aproksimasi, bukan pengalaman pasti setiap siswa/mahasiswa. Pola tidak
+  menjamin keterbacaan semua individu. Verification backend merupakan heuristik AI dan berada
+  di luar alur utama MVP saat ini.
+
+## Cara menggunakan
+
+1. **Pilih Gambar:** unggah PNG/JPEG atau pilih contoh batang 3 kategori, peta 4 tingkat, atau
+   grafik 4 kategori pada Januari/Februari. Beberapa kelompok batang tetap satu visual.
+2. **Periksa & Konfirmasi:** lihat simulasi dan konflik, gunakan analisis AI opsional atau isi manual.
+   Periksa nama dan aktifkan Beri Pola pada 1–4 kategori informasi. Warna lain tetap dapat dipilih;
+   picker tersedia untuk kategori terlewat. Nama excluded tidak wajib. Pilih kategori tanpa tingkatan
+   atau bertingkat; isi urutan ordinal. Beberapa grafik independen harus diunggah terpisah.
+3. **Beri Pola:** atur jenis/kerapatan, periksa legenda dan warning, gunakan reset bila diperlukan.
+   Perubahan kategori harus dikonfirmasi ulang sebelum hasil berikutnya tersedia.
+4. **Preview & Download:** bandingkan lima mode preview, lihat kategori yang benar-benar berpola,
+   kembali edit jika diperlukan, lalu unduh PNG normal terbaru. Simulasi tidak mengubah PNG export.
+
+Contoh dibuat ulang secara deterministik dengan `node scripts/generate-product-examples.mjs`.
+Grafik lima kategori disimpan sebagai fixture negatif di `scripts/fixtures/`.

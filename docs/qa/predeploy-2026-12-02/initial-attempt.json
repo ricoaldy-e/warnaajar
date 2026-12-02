@@ -1,0 +1,383 @@
+{
+  "startedAt": "2026-12-02T07:22:27.310Z",
+  "baseURL": "http://127.0.0.1:3107",
+  "productionBuild": true,
+  "mocked": false,
+  "cases": [
+    {
+      "id": "sample-bar",
+      "startedAt": "2026-12-02T07:22:28.086Z",
+      "status": "failed",
+      "requests": [
+        {
+          "path": "/api/analyze",
+          "method": "POST"
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)"
+      ],
+      "corrections": [],
+      "httpStatus": 504,
+      "analyzeMs": 10755,
+      "semantic": {
+        "error": {
+          "code": "AI_TIMEOUT",
+          "message": "Layanan AI melewati batas waktu. Silakan coba lagi."
+        }
+      },
+      "failure": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 200\nReceived: 504"
+    },
+    {
+      "id": "sample-map",
+      "startedAt": "2026-12-02T07:22:40.045Z",
+      "status": "failed",
+      "requests": [
+        {
+          "path": "/api/analyze",
+          "method": "POST"
+        }
+      ],
+      "errors": [],
+      "corrections": [],
+      "httpStatus": 200,
+      "analyzeMs": 6074,
+      "semantic": {
+        "visualType": "map",
+        "dataType": "ordinal",
+        "categories": [
+          {
+            "colorId": "c4",
+            "label": "Rendah",
+            "included": true,
+            "order": 1,
+            "suggestedPattern": "dots"
+          },
+          {
+            "colorId": "c3",
+            "label": "Sedang",
+            "included": true,
+            "order": 2,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c5",
+            "label": "Tinggi",
+            "included": true,
+            "order": 3,
+            "suggestedPattern": "horizontal"
+          },
+          {
+            "colorId": "c2",
+            "label": "Sangat Tinggi",
+            "included": true,
+            "order": 4,
+            "suggestedPattern": "crosshatch"
+          },
+          {
+            "colorId": "c1",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c6",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c7",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c8",
+            "label": null,
+            "included": false,
+            "order": null
+          }
+        ],
+        "explanation": "Gambar ini adalah peta kartogram empat wilayah (Utara, Tengah, Timur, Selatan) dengan legenda bertingkat: Rendah, Sedang, Tinggi, dan Sangat Tinggi. Karena tingkatannya berjenjang dan berurutan, jenis datanya ordinal, jadi setiap warna informasi (c4, c3, c5, c2) diberi urutan dari rendah ke tinggi. Pola yang disarankan tetap dalam satu keluarga agar guru dan siswa mudah membedakan tingkat tanpa bergantung pada warna saja. Warna putih (c1), gelap pada teks (c6), abu-abu (c7), dan garis tepi/netral (c8) tidak membawa makna kategori, sehingga tidak disertakan. Modul 1 mencatat potensi konflik pada pasangan c6-c8 dan c1-c4. Pasangan c6-c8 terutama soal teks dan garis tepi, bukan antar-kategori, sehingga perlu ditinjau agar teks tetap terbaca. Pasangan c1-c4 muncul pada simulasi tritan, namun c1 adalah latar sehingga kategori Rendah (c4) perlu dicek apakah masih kontras terhadap latar. Hasil ini hanya usulan AI dan belum dikonfirmasi; mohon periksa label, included, jenis data, dan urutan sebelum repair dijalankan.",
+        "warnings": [
+          "Legenda hanya memuat tingkat (Rendah sampai Sangat Tinggi); nama wilayah (Utara, Tengah, Timur, Selatan) adalah label area, bukan kategori legenda.",
+          "Konflik c6-c8 berasal dari warna teks dan garis tepi/netral, bukan antar-kategori; periksa keterbacaan teks secara manual.",
+          "Konflik c1-c4 terdeteksi pada simulasi tritan; karena c1 adalah latar, pastikan kategori Rendah (c4) tetap kontras terhadap latar.",
+          "Urutan tingkat pada gambar jelas, tetapi mohon konfirmasi apakah urutan rendah-ke-tinggi sudah sesuai maksud materi.",
+          "Repair otomatis MVP hanya mendukung satu visual dengan 1-4 kategori informasi; gambar ini memiliki tepat 4 kategori, jadi perlu dipastikan hanya satu visual yang diproses."
+        ]
+      },
+      "semanticMatches": {
+        "visualType": true,
+        "dataType": true,
+        "includedCount": true
+      },
+      "failure": "Error: expect(received).toContain(expected) // indexOf\n\nExpected value: \"#D9F0A3\"\nReceived array: []"
+    },
+    {
+      "id": "sample-grouped",
+      "startedAt": "2026-12-02T07:22:47.085Z",
+      "status": "failed",
+      "requests": [
+        {
+          "path": "/api/analyze",
+          "method": "POST"
+        }
+      ],
+      "errors": [],
+      "corrections": [],
+      "httpStatus": 200,
+      "analyzeMs": 7647,
+      "semantic": {
+        "visualType": "bar",
+        "dataType": "categorical",
+        "categories": [
+          {
+            "colorId": "c3",
+            "label": "Apel",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c5",
+            "label": "Jeruk",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "dots"
+          },
+          {
+            "colorId": "c2",
+            "label": "Anggur",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "horizontal"
+          },
+          {
+            "colorId": "c4",
+            "label": "Pisang",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "crosshatch"
+          },
+          {
+            "colorId": "c1",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c6",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c7",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c8",
+            "label": null,
+            "included": false,
+            "order": null
+          }
+        ],
+        "explanation": "Gambar ini adalah diagram batang 'Hasil panen kebun sekolah' dengan sumbu bulan (Januari, Februari) dan legenda kategori buah: Apel (hijau, c3), Jeruk (merah, c5), Anggur (biru, c2), dan Pisang (kuning, c4). Karena keempat kategori buah tidak memiliki tingkatan intrinsik, jenis datanya categorical, sehingga semua nilai order dibiarkan null dan setiap kategori disarankan pola berbeda agar mudah dibedakan. Warna lain (putih c1, teks gelap c6, garis kisi abu c7, abu gelap c8) hanya berfungsi sebagai latar, tulisan, dan garis bantu, jadi tidak dimasukkan sebagai kategori. Dari conflicts Modul 1, pasangan Apel (c3) dan Jeruk (c5) memiliki jarak warna yang kecil pada simulasi deutan, sehingga keduanya berpotensi sulit dibedakan bagi sebagian pembaca; pasangan lain yang tercatat melibatkan warna latar/teks (c1–c7 dan c6–c8) dan tidak mewakili kategori informasi. Simulasi ini hanya pendekatan dan tidak menjamin persepsi setiap orang sama. Hasil ini masih usulan AI; mohon periksa dan konfirmasi label, kategori yang dimasukkan, jenis data, serta urutan sebelum dilakukan repair.",
+        "warnings": [
+          "Pasangan Apel (c3) dan Jeruk (c5) memiliki konflik warna pada simulasi deutan; pertimbangkan pola pembeda dan mintalah pengguna meninjau pilihan.",
+          "Warna putih (c1), teks gelap (c6), garis kisi (c7), dan abu gelap (c8) tidak dimasukkan karena bukan pembawa kategori informasi; mohon konfirmasi.",
+          "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; gambar ini berisi satu diagram batang dengan empat kategori, jadi masih dalam batas.",
+          "Semua label kategori disalin dari legenda; pastikan ejaan dan pemetaan warna sudah benar sebelum repair."
+        ]
+      },
+      "semanticMatches": {
+        "visualType": true,
+        "dataType": true,
+        "includedCount": true
+      },
+      "failure": "Error: expect(received).toContain(expected) // indexOf\n\nExpected value: \"#45934F\"\nReceived array: []"
+    },
+    {
+      "id": "upload-png",
+      "startedAt": "2026-12-02T07:22:55.611Z",
+      "status": "failed",
+      "requests": [
+        {
+          "path": "/api/analyze",
+          "method": "POST"
+        }
+      ],
+      "errors": [],
+      "corrections": [],
+      "httpStatus": 200,
+      "analyzeMs": 6447,
+      "semantic": {
+        "visualType": "bar",
+        "dataType": "categorical",
+        "categories": [
+          {
+            "colorId": "c3",
+            "label": "Apel",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c2",
+            "label": "Jeruk",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "dots"
+          },
+          {
+            "colorId": "c1",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c4",
+            "label": null,
+            "included": false,
+            "order": null
+          }
+        ],
+        "explanation": "Gambar menunjukkan diagram batang dengan dua batang berwarna yang dapat dipasangkan ke legenda kategoris: warna hijau (c3) untuk Apel dan warna merah (c2) untuk Jeruk. Keduanya kategori tanpa urutan intrinsik, sehingga order dibiarkan null dan pola pembeda disarankan (diagonal untuk Apel, dots untuk Jeruk). Warna putih (c1) dan biru gelap (c4) dipakai sebagai latar dan teks, bukan pembawa informasi kategori, jadi tidak disertakan. Analisis Modul 1 mencatat potensi hambatan persepsi antara c2 (Jeruk) dan c3 (Apel) pada mode deutan dengan deltaE 3,73, di bawah ambang 10; ini indikasi bahwa kedua batang bisa tampak mirip bagi sebagian pengguna dengan buta warna, sehingga pola pembeda membantu, meskipun simulasi CVD bukan jaminan keterbacaan bagi semua orang.",
+        "warnings": [
+          "Warna merah (c2, Jeruk) dan hijau (c3, Apel) memiliki potensi konflik pada simulasi deutan (deltaE 3,73); mohon tinjau dan pastikan pola pembeda diterapkan setelah guru mengonfirmasi.",
+          "Hasil ini adalah usulan AI; guru wajib mengonfirmasi label, included, jenis data, dan urutan sebelum perbaikan.",
+          "Simulasi buta warna hanya pendekatan; pola tidak menjamin semua penyandang buta warna dapat membaca visual dengan nyaman."
+        ]
+      },
+      "semanticMatches": {
+        "visualType": true,
+        "dataType": true,
+        "includedCount": true
+      },
+      "failure": "Error: expect(received).toContain(expected) // indexOf\n\nExpected value: \"#45934F\"\nReceived array: []"
+    },
+    {
+      "id": "upload-jpeg",
+      "startedAt": "2026-12-02T07:23:02.890Z",
+      "status": "failed",
+      "requests": [
+        {
+          "path": "/api/analyze",
+          "method": "POST"
+        }
+      ],
+      "errors": [],
+      "corrections": [],
+      "httpStatus": 200,
+      "analyzeMs": 7708,
+      "semantic": {
+        "visualType": "bar",
+        "dataType": "categorical",
+        "categories": [
+          {
+            "colorId": "c3",
+            "label": "Apel",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c2",
+            "label": "Jeruk",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "dots"
+          },
+          {
+            "colorId": "c1",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c4",
+            "label": null,
+            "included": false,
+            "order": null
+          }
+        ],
+        "explanation": "Gambar menunjukkan diagram batang sederhana dengan dua batang bernilai 20 dan 21. Legenda menyebutkan dua kategori, yaitu Apel (kotak hijau, c3) dan Jeruk (kotak merah, c2). Karena kedua kategori tidak memiliki tingkatan intrinsik, jenis datanya kategorikal dan semua order dikosongkan. Warna putih (c1) hanya berfungsi sebagai latar dan warna gelap (c4) sebagai teks, sehingga keduanya tidak dimasukkan sebagai pembawa informasi. Analisis konflik Modul 1 mencatat pasangan c2 (Jeruk) dan c3 (Apel) berdekatan pada simulasi deutan, dengan deltaE 3,49. Ini menandakan potensi kedua warna sulit dibedakan bagi sebagian pengguna, sehingga disarankan pola pembeda yang berbeda, misalnya diagonal untuk Apel dan dots untuk Jeruk. Simulasi CVD hanya pendekatan dan tidak menjamin keterbacaan untuk setiap individu; hasil ini masih usulan AI yang perlu Anda periksa.",
+        "warnings": [
+          "Potensi hambatan warna: c2 (Jeruk) dan c3 (Apel) berdekatan pada mode deutan (deltaE 3,485 dari Modul 1); mohon tinjau pilihan warna atau andalkan pola pembeda.",
+          "Verifikasi label legenda, status included, jenis data kategorikal, dan order null sebelum repair; hasil ini belum dikonfirmasi pengguna.",
+          "Gambar hanya berisi satu visual sehingga tidak ada peringatan batas beberapa visual, namun repair otomatis MVP terbatas pada 1–4 kategori informasi."
+        ]
+      },
+      "semanticMatches": {
+        "visualType": true,
+        "dataType": true,
+        "includedCount": true
+      },
+      "failure": "Error: expect(received).toContain(expected) // indexOf\n\nExpected value: \"#45934F\"\nReceived array: []"
+    },
+    {
+      "id": "upload-pie",
+      "startedAt": "2026-12-02T07:23:11.414Z",
+      "status": "failed",
+      "requests": [
+        {
+          "path": "/api/analyze",
+          "method": "POST"
+        }
+      ],
+      "errors": [],
+      "corrections": [],
+      "httpStatus": 200,
+      "analyzeMs": 7191,
+      "semantic": {
+        "visualType": "pie",
+        "dataType": "categorical",
+        "categories": [
+          {
+            "colorId": "c3",
+            "label": "Apel",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "diagonal"
+          },
+          {
+            "colorId": "c2",
+            "label": "Jeruk",
+            "included": true,
+            "order": null,
+            "suggestedPattern": "dots"
+          },
+          {
+            "colorId": "c1",
+            "label": null,
+            "included": false,
+            "order": null
+          },
+          {
+            "colorId": "c4",
+            "label": null,
+            "included": false,
+            "order": null
+          }
+        ],
+        "explanation": "Gambar ini adalah diagram pie dengan dua kategori informasi yang terbaca dari legenda: Apel (hijau, c3) dan Jeruk (merah, c2). Karena Apel dan Jeruk adalah nama buah tanpa tingkatan intrinsik, data diklasifikasikan sebagai kategorikal dan seluruh order dibiarkan null. Warna putih (c1) adalah latar dan teks, sedangkan biru tua (c4) adalah teks judul/legenda serta keterangan, sehingga keduanya tidak termasuk pembawa informasi. Modul 1 mencatat konflik antara c2 (Jeruk) dan c3 (Apel) pada mode deutan dengan deltaE 3,73, di bawah ambang 10; ini menandakan pasangan warna tersebut berpotensi sulit dibedakan oleh sebagian pengguna dengan buta warna. Meski demikian, simulasi CVD hanya pendekatan, bukan jaminan persepsi setiap orang, dan penambahan pola berbeda (diagonal untuk Apel, titik-titik untuk Jeruk) adalah usulan agar kategori lebih mudah dibedakan. Hasil ini masih usulan AI; mohon periksa dan konfirmasi label, included, jenis data, serta urutan sebelum repair.",
+        "warnings": [
+          "Konflik warna terdeteksi antara c3 (Apel) dan c2 (Jeruk) pada mode deutan dengan deltaE 3,73 (<10). Tinjau apakah kedua kategori perlu pembeda tambahan seperti pola atau label langsung.",
+          "Legenda hanya memuat dua kategori; angka atau proporsi tiap irisan tidak tertulis, sehingga label dan proporsi perlu dikonfirmasi pengguna.",
+          "Hasil ini adalah usulan AI, bukan konfirmasi pengguna. Verifikasi label, termasuk/tidaknya warna, jenis data kategorikal, dan ketiadaan urutan sebelum repair.",
+          "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; gambar ini berisi satu visual dengan dua kategori sehingga masih dalam batas, namun pastikan tidak ada visual lain saat repair."
+        ]
+      },
+      "semanticMatches": {
+        "visualType": true,
+        "dataType": true,
+        "includedCount": true
+      },
+      "failure": "Error: expect(received).toContain(expected) // indexOf\n\nExpected value: \"#45934F\"\nReceived array: []"
+    }
+  ]
+}

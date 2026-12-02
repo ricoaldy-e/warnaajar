@@ -1,5 +1,8 @@
 # WarnaAjar — Data & Integration Contracts v1.1
 
+> **Revisi produk aktif - 30 November 2026:** Pilih Gambar -> Periksa & Konfirmasi -> Beri Pola -> Preview & Download. Uji Terbaca tidak tersedia pada UI utama, menu tambahan, atau CTA. Backend verification, scoring, schemas, types, API dan test-nya dipertahankan untuk pengembangan berikutnya. Happy path: satu analyze, nol verify; manual: nol call. Ketentuan UI verification di bagian baseline/historis berikut digantikan keputusan ini; bentuk kontrak teknis tetap. Lihat [laporan implementasi](docs/Post-Integration-Improvement-Report.md).
+
+
 **Status:** v1.1 Final MVP Scope — sinkronisasi keputusan produk dan fondasi API; belum membuktikan implementasi lulus E2E.  
 **Basis:** `PRD.md` §8, FR-01–13, dan `PRD-01-Icul.md`, `PRD-02-Steven.md`, `PRD-03-Rico.md`, `PRD-04-Nepa.md` (khususnya §4 masing-masing).  
 **Scope:** P0 MVP; tanpa database, autentikasi, penyimpanan permanen atau backend terpisah.
@@ -436,9 +439,9 @@ Tidak perlu tipe tabel atau API report terpisah. Nepa menurunkan ringkasan dari 
 
 - Potensi konflik = `colorAnalysis.conflicts`, dengan mode dan deltaE; tidak otomatis berkurang karena pattern.
 - Kategori target = mapping included. Jumlah kategori berpola = `repairResult.appliedColorIds.length`; kategori target yang tidak tercantum dilaporkan belum tertangani. Jangan menganggap semua pasangan konflik terselesaikan hanya berdasarkan ID yang berpola; perhatikan warning dan konfigurasi pembeda.
-- Uji Terbaca = `items.filter(item => item.before.status === 'correct').length` dan versi after, dibagi jumlah pertanyaan valid dalam set yang dievaluasi. `uncertain` masuk denominator jika pertanyaannya valid dan jawabannya tidak pasti; bukan benar. Jika set/kunci belum valid atau request gagal, tampilkan belum diuji/gagal, bukan persentase 0 atau 100.
-- Tampilkan keempat mode beserta status, hasil jika sukses, warning, dan bahwa evaluasi AI bersifat heuristik, bukan pembuktian kemampuan membaca manusia. Jangan menggabungkan menjadi skor aksesibilitas absolut; pertanyaan hanya mencakup informasi yang diuji.
-- Export: Blob `image/png` dari repair normal terbaru, nama seperti `peta-warnaajar.png`. UI download lokal. Verification error tidak memblokir repair valid; beri status belum diverifikasi.
+- UI utama tidak menampilkan soal, kunci, skor, status, atau report verification. Perhitungan scoring backend tetap tersedia melalui kontrak teknis verification; tidak menjadi data halaman hasil MVP.
+- Tampilkan konfigurasi pola, appliedColorIds, kategori belum diterapkan, warning kualitas, dan preview Normal serta empat simulasi. Tidak ada skor aksesibilitas absolut atau klaim peningkatan keterbacaan manusia.
+- Export: Blob `image/png` dari repair normal terbaru, nama seperti `peta-warnaajar.png`. UI download lokal tanpa request verification atau status lulus/belum diuji.
 
 ## 9. Parameter yang belum boleh dikunci sepihak
 

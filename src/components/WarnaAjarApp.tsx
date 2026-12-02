@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Brain,
   Check,
-  FlaskConical,
+  Download,
   Layers,
   RotateCcw,
   ScanEye,
@@ -29,10 +29,10 @@ const WIZARD_STEPS: readonly {
   stepNum: number;
   icon: typeof ScanEye;
 }[] = [
-  { id: 'periksa', label: 'Periksa', stepNum: 1, icon: ScanEye },
-  { id: 'pahami', label: 'Pahami', stepNum: 2, icon: Brain },
-  { id: 'perbaiki', label: 'Perbaiki', stepNum: 3, icon: Layers },
-  { id: 'uji', label: 'Uji & Unduh', stepNum: 4, icon: FlaskConical },
+  { id: 'periksa', label: 'Pilih Gambar', stepNum: 1, icon: ScanEye },
+  { id: 'pahami', label: 'Periksa & Konfirmasi', stepNum: 2, icon: Brain },
+  { id: 'perbaiki', label: 'Beri Pola', stepNum: 3, icon: Layers },
+  { id: 'uji', label: 'Preview & Download', stepNum: 4, icon: Download },
 ];
 
 export function WarnaAjarApp() {
@@ -45,9 +45,27 @@ export function WarnaAjarApp() {
 
   const [view, setView] = useState<ActiveView>('landing');
   const [step, setStep] = useState<WizardStep>('periksa');
+  const [visualGuard, setVisualGuard] = useState({ source: sourceImage, multiple: false });
+  const isMultiVisual = visualGuard.source === sourceImage && visualGuard.multiple;
+  const setIsMultiVisual = (multiple: boolean) => {
+    setVisualGuard({ source: sourceImage, multiple });
+    if (multiple) useSessionStore.getState().setConfirmedMapping(null);
+  };
+
+  useEffect(() => {
+    if (view !== 'wizard') return;
+    const frame = requestAnimationFrame(() => {
+      const heading = document.querySelector<HTMLElement>('main h1');
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+      window.scrollTo({ top: Math.max(0, window.scrollY + heading.getBoundingClientRect().top - headerHeight - 16), behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [step, view]);
 
   const canEnterPahami = Boolean(sourceImage && colorAnalysis);
-  const canEnterPerbaiki = Boolean(canEnterPahami && confirmedMapping);
+  const canEnterPerbaiki = Boolean(canEnterPahami && confirmedMapping && !isMultiVisual);
   const canEnterUji = Boolean(canEnterPerbaiki && repairResult);
 
   const isStepEnabled = (id: WizardStep): boolean => {
@@ -245,12 +263,12 @@ export function WarnaAjarApp() {
               <StepPeriksa onNext={() => setStep('pahami')} />
             )}
             {step === 'pahami' && (
-              <StepPahami onNext={() => setStep('perbaiki')} />
+              <StepPahami isMultiVisual={isMultiVisual} onMultiVisualChange={setIsMultiVisual} onNext={() => setStep('perbaiki')} />
             )}
             {step === 'perbaiki' && (
               <StepPerbaiki onNext={() => setStep('uji')} />
             )}
-            {step === 'uji' && <StepUjiHasil />}
+            {step === 'uji' && <StepUjiHasil onEdit={() => setStep('perbaiki')} onReset={handleResetSession} />}
           </div>
         )}
       </main>

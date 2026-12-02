@@ -1,0 +1,95 @@
+{
+  "id": "upload-table",
+  "startedAt": "2026-12-02T07:26:16.955Z",
+  "status": "passed",
+  "requests": [
+    {
+      "path": "/api/analyze",
+      "method": "POST"
+    }
+  ],
+  "errors": [],
+  "corrections": [],
+  "httpStatus": 200,
+  "analyzeMs": 5360,
+  "semantic": {
+    "visualType": "table",
+    "dataType": "categorical",
+    "categories": [
+      {
+        "colorId": "c2",
+        "label": "Apel",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "diagonal"
+      },
+      {
+        "colorId": "c3",
+        "label": "Jeruk",
+        "included": true,
+        "order": null,
+        "suggestedPattern": "dots"
+      },
+      {
+        "colorId": "c1",
+        "label": null,
+        "included": false,
+        "order": null
+      },
+      {
+        "colorId": "c4",
+        "label": null,
+        "included": false,
+        "order": null
+      },
+      {
+        "colorId": "c5",
+        "label": null,
+        "included": false,
+        "order": null
+      }
+    ],
+    "explanation": "Gambar ini menampilkan tabel dengan dua kategori informasi yang dijelaskan pada legenda: warna hijau (c2) untuk \"Apel\" dan warna merah (c3) untuk \"Jeruk\". Kedua kategori ini tidak memiliki tingkatan dari rendah ke tinggi, sehingga diperlakukan sebagai data kategorikal dan tidak diberi urutan. Menurut data konflik dari Modul 1, pasangan c2 dan c3 berpotensi sulit dibedakan pada simulasi penglihatan buta warna deutan, sehingga pola pembeda seperti diagonal dan titik dapat membantu membedakan kedua kategori. Warna lain (c1 putih, c4 dan c5 gelap) tampaknya dipakai untuk latar dan teks, bukan pembawa kategori, sehingga tidak disertakan; pasangan c4 dan c5 juga muncul dalam konflik, namun fungsinya sebagai teks/latar sehingga tidak dijadikan kategori. Simulasi ini hanya pendekatan dan tidak menjamin keterbacaan bagi semua orang. Hasil ini masih usulan AI; mohon periksa dan konfirmasi label, kategori yang disertakan, jenis data, dan urutan sebelum dilakukan perbaikan.",
+    "warnings": [
+      "Hasil ini adalah usulan AI; pengguna wajib memeriksa dan mengonfirmasi label, kategori yang disertakan (included), jenis data, dan urutan sebelum repair.",
+      "Warna c1, c4, dan c5 tampaknya berfungsi sebagai latar atau teks, bukan kategori; konfirmasi bila ada makna lain.",
+      "Konflik c4-c5 dan c2-c3 berasal dari simulasi CVD dan bukan ukuran mutlak; persepsi tiap penyandang buta warna dapat berbeda dan pola tidak menjamin keterbacaan.",
+      "Repair otomatis MVP hanya mendukung satu visual dengan 1–4 kategori informasi; pastikan hanya satu visual diproses."
+    ]
+  },
+  "semanticMatches": {
+    "visualType": true,
+    "dataType": true,
+    "includedCount": true
+  },
+  "previewHashes": {
+    "Normal": "8f6202e8260e5704c09e93b9bf536e52ce7d634a80c8de90375591216367693d",
+    "Protan": "2c94a3eacd87ccd1b274e7b318c058f853c4747d5d7536e48e2011350f98c904",
+    "Deutan": "6f760b10f6078edfa80495b4048928308da919f09c40210b2607955e4a457b5a",
+    "Tritan": "e02cdfdbe785c1184ee28663645d12291f8b3ecfb00e05ca22bbed58721fac6c",
+    "Hitam-putih": "96ae8aa0e68e1289ef429735bab64464a0b32ba7f15c5d265f3d0b4fc299e49f"
+  },
+  "integrity": {
+    "width": 1000,
+    "height": 700,
+    "sameDimensions": true,
+    "changed": 20755,
+    "alphaChanged": 0,
+    "textChanged": 0,
+    "outsideChanged": 0,
+    "counts": {
+      "#45934F": 12272,
+      "#CD4949": 8483
+    },
+    "pngMismatches": 0,
+    "decodedDimensions": [
+      1000,
+      700
+    ],
+    "sourceHash": "dcf43cc7f468a217517844e5f9a057fc06fd896c55bf95f257efa65683fadaf6",
+    "resultHash": "8f6202e8260e5704c09e93b9bf536e52ce7d634a80c8de90375591216367693d"
+  },
+  "warnings": [
+    ""
+  ]
+}
