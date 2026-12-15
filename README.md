@@ -1,169 +1,98 @@
-<p align="center">
-  <img src="public/logo.png" alt="WarnaAjar logo" width="96" />
-</p>
+# WarnaAjar
 
-<h1 align="center">WarnaAjar</h1>
+WarnaAjar is a web app that helps teachers fix charts, maps and tables that students with color
+blindness can't read. You upload an image, it shows which colors get confused, and it adds
+patterns to those areas so they can be told apart without relying on color. The original colors
+are kept. The result downloads as a PNG.
 
-<p align="center">
-  Make color-coded teaching materials readable for students with color vision deficiency.
-</p>
+The interface is in Indonesian. The app was built for a competition in the Quality Education
+(SDG 4) category.
 
-<p align="center">
-  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs" />
-  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" />
-  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" />
-  <img alt="SDG 4" src="https://img.shields.io/badge/SDG-4%20Quality%20Education-C5192D" />
-</p>
+## Why
 
----
-
-## Overview
-
-Bar charts, thematic maps and color-coded tables are everywhere in classrooms, and many of them
-rely on color alone to separate categories. For roughly 1 in 12 men and 1 in 200 women, some of
-those colors look the same.
-
-WarnaAjar lets teachers and lecturers check a visual for colors that collide under color vision
-deficiency (CVD) and fix it in a few minutes. The original colors stay untouched. WarnaAjar adds
-patterns (diagonal lines, dots, horizontal lines, crosshatch) to the affected areas and to the
-legend, so each category can be told apart without relying on color. The result is exported as
-a PNG ready to drop back into slides or handouts.
-
-The interface is in Bahasa Indonesia and is built for Indonesian educators. The project was
-submitted under the **Quality Education (SDG 4)** category.
-
-## Features
-
-- **CVD simulation** for protanopia, deuteranopia and tritanopia, based on the Machado et al.
-  (2009) model, plus a grayscale preview.
-- **Conflict detection** that extracts the dominant flat colors and flags pairs whose
-  CIEDE2000 difference falls below the threshold under each simulated mode.
-- **Optional AI analysis** that reads the legend and proposes category names and data type
-  (categorical or ordinal). Every suggestion has to be confirmed by the user.
-- **Pattern repair** for up to four categories, with adjustable pattern type and density,
-  a pattern-aware legend, and one-click reset to the recommended setup.
-- **Side-by-side preview** across Normal, Protan, Deutan, Tritan and grayscale views. Simulation
-  modes affect the preview only; the downloaded file is always the repaired original.
-- **Works without AI.** Category names can be entered by hand, and the whole flow runs offline
-  in the browser except for the optional AI call.
+A lot of classroom material uses color as the only way to separate categories: a bar chart with
+a red and a green bar, or a map shaded from light to dark orange. Students with color vision
+deficiency may see those as the same color, and most teachers don't have the time or tools to
+check. WarnaAjar does the check and the fix in one place, in the browser, in a few minutes.
 
 ## How it works
 
-The app walks through four steps:
+1. Upload a PNG or JPEG, or pick one of the sample images.
+2. WarnaAjar picks out the main colors and simulates how they look with protanopia,
+   deuteranopia and tritanopia (Machado et al., 2009). Pairs that come out too similar
+   (CIEDE2000 below 10) are flagged.
+3. You name the categories. AI can read the legend and suggest names, but this is optional
+   and every suggestion needs your confirmation. For ordered data such as density levels,
+   you also set the order.
+4. Choose up to four categories to pattern. Each gets diagonal lines, dots, horizontal lines or
+   crosshatch, and you can adjust the spacing. The legend is patterned to match.
+5. Compare the result in normal, protan, deutan, tritan and grayscale views, then download it.
+   The simulated views are only for checking. The file you download is always the repaired
+   image in its original colors.
 
-1. **Pilih Gambar (Choose an image).** Upload a PNG or JPEG, or start from one of the bundled
-   examples: a 3-category bar chart, a 4-level density map or a 4-category chart.
-2. **Periksa & Konfirmasi (Check and confirm).** Review the CVD simulations and the colors that
-   are likely to be confused. Run the AI analysis or name the categories yourself, then choose
-   one to four categories to pattern. For ordinal data, set the order.
-3. **Beri Pola (Apply patterns).** Adjust pattern type and spacing, review the legend and any
-   warnings, or restore the recommended configuration.
-4. **Preview & Download.** Compare the result across all viewing modes and download the PNG.
-
-## Tech stack
-
-| Area | Tools |
-|---|---|
-| Framework | Next.js 16 (App Router), React 19, TypeScript (strict) |
-| UI | Tailwind CSS 4, shadcn/ui, Base UI, Lucide icons |
-| Image processing | Canvas API, Culori |
-| State | Zustand |
-| Validation | Zod |
-| AI | OpenAI-compatible client pointed at the CosmosIn API |
-| Testing | Vitest, Playwright |
-
-There is no database, authentication layer or separate backend. Two Next.js route handlers
-(`/api/analyze` and `/api/verify`) proxy AI requests so the API key never reaches the browser.
+Color analysis and repair run in the browser. The image is only sent out when you use the AI
+step: it goes to this app's server, which forwards it to the AI provider. Nothing is saved.
 
 ## Getting started
 
-### Prerequisites
-
-- Node.js 24.15+ (or 22.22.2+)
-- npm
-- Google Chrome, if you plan to run the end-to-end tests
-
-### Installation
+You need Node.js 24.15+ or 22.22.2+.
 
 ```bash
 git clone https://github.com/ricoaldy-e/warnaajar.git
 cd warnaajar
 npm install
-cp .env.example .env.local      # PowerShell: Copy-Item .env.example .env.local
+cp .env.example .env.local
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+On Windows PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
+
+The app runs at http://localhost:3000.
 
 ### Environment variables
 
-These are read on the server only. Do not expose them through `NEXT_PUBLIC_*`.
+These are only read on the server. You only need them for the AI step; the rest of the app
+works without them.
 
-| Variable | Description | Default in `.env.example` |
-|---|---|---|
-| `COSMOS_API_KEY` | CosmosIn API key. Required only for AI analysis. Never commit it. | — |
-| `COSMOS_BASE_URL` | Base URL of the OpenAI-compatible endpoint | `https://api.cosmosin.io/v1` |
-| `COSMOS_MODEL` | Model used for analysis | `deepseek-v4.1-flash` |
-
-The API key is only needed for AI analysis. Every other step works without it.
-
-## Scripts
-
-| Command | What it does |
+| Variable | Value |
 |---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm start` | Serve the production build |
-| `npm run typecheck` | Generate route types and run `tsc --noEmit` |
-| `npm run lint` | Run ESLint |
-| `npm test` | Run unit and integration tests (Vitest) |
-| `npm run test:e2e` | Run end-to-end tests (Playwright). Build first. |
+| `COSMOS_API_KEY` | Your CosmosIn API key. Don't commit it. |
+| `COSMOS_BASE_URL` | `https://api.cosmosin.io/v1` |
+| `COSMOS_MODEL` | `deepseek-v4.1-flash` |
 
-The Playwright suite uses the locally installed Chrome, serves the app on port 3100 and points
-it at a fake AI provider on port 4319. It does not need an API key and does not spend credits.
+## Development
 
-## Project structure
-
-```text
-src/
-├── app/                  # App Router pages, layout and API routes
-│   └── api/              # /analyze and /verify (server-only AI proxies)
-├── components/           # Application UI, step screens and shadcn/ui primitives
-├── lib/                  # UI adapters and Canvas helpers
-├── modules/
-│   ├── color-analysis/   # Decoding, color extraction, CVD simulation, conflict detection
-│   ├── ai-analysis/      # Prompting, schema validation and provider client
-│   ├── verification/     # Readability question generation and scoring
-│   └── image-repair/     # Category masks, pattern rendering and PNG export
-├── stores/               # Zustand store for the workflow state
-└── types/                # Shared types, the single contract between modules
-tests/e2e/                # Playwright specs and the fake AI provider
-public/examples/          # Sample images used in the app
+```bash
+npm run typecheck   # TypeScript
+npm run lint        # ESLint
+npm test            # Vitest unit and integration tests
+npm run build
+npm run test:e2e    # Playwright, run after build
 ```
 
-## Privacy
+The end-to-end tests use your installed Google Chrome. They start the app on port 3100 with a
+fake AI provider on port 4319, so they don't need an API key.
 
-Color analysis and image repair run entirely in the browser. An image leaves the device only
-when the user starts the AI analysis, in which case it is sent to the app's server and forwarded
-to CosmosIn. Nothing is stored: there are no accounts, no database and no persistent uploads.
+Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, the Canvas
+API, Culori, Zustand and Zod.
 
-## Limitations
+The code is split into modules under `src/modules/`, and they only share types through
+`src/types/`:
 
-- One PNG or JPEG per session, up to 5 MiB and 4096 px on the longest side.
-- Patterns can be applied to at most four categories.
-- Designed for flat-color visuals. Photos, gradients, heatmaps and detailed illustrations are not
-  supported yet.
-- Text that shares a color with a filled area, very thin lines and very small legends may not be
-  fully covered by the pattern.
-- CVD simulation is an approximation. WarnaAjar is not a diagnostic tool and cannot guarantee
-  readability for every individual.
-
-## Team
-
-| Module | Path | Owner |
+| Module | What it does | Owner |
 |---|---|---|
-| Color analysis and simulation | `src/modules/color-analysis/` | Irsyad |
-| AI semantic analysis | `src/modules/ai-analysis/`, `src/modules/verification/`, `src/app/api/` | Steven |
-| Image repair and patterns | `src/modules/image-repair/` | Rico |
-| Interface and integration | `src/app/`, `src/components/`, `src/stores/`, `tests/e2e/` | Naifah |
+| `color-analysis/` | Image decoding, color extraction, color blindness simulation, conflict detection | Irsyad |
+| `ai-analysis/`, `verification/`, `src/app/api/` | AI legend reading and the server routes that call the provider | Steven |
+| `image-repair/` | Category masks, pattern drawing, PNG export | Rico |
+| `src/app/`, `src/components/`, `src/stores/`, `tests/e2e/` | Interface, state and integration | Naifah |
+
+## Known limitations
+
+- One image per session, PNG or JPEG, up to 5 MiB and 4096 px on the longest side.
+- Patterns for at most four categories.
+- Works best on flat-color visuals. Photos, gradients, heatmaps and detailed illustrations
+  aren't supported.
+- Text in the same color as a filled area, thin lines and very small legends may not be fully
+  covered by the pattern.
+- The simulation is an approximation. WarnaAjar isn't a diagnostic tool and can't guarantee
+  that an image will be readable for every person with color blindness.
