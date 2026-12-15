@@ -96,3 +96,7 @@ The code is split into modules under `src/modules/`, and they only share types t
   covered by the pattern.
 - The simulation is an approximation. WarnaAjar isn't a diagnostic tool and can't guarantee
   that an image will be readable for every person with color blindness.
+
+## License
+
+Released under the [MIT License](LICENSE).
